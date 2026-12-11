@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a2be2">
+<title>دستیار بهار</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;font-family:Vazirmatn,'Segoe UI',Tahoma,Arial,sans-serif}
+:root{
+  --primary:#8a2be2; --primary-dark:#5e1a9e; --primary-light:#f3e8ff;
+  --accent:#ff69b4; --bg:#f8f9fa; --card:#ffffff;
+  --text:#212529; --text-soft:#6c757d; --border:#e9ecef;
+  --success:#20c997; --warning:#ffc107; --danger:#dc3545; --info:#0dcaf0;
+  --radius:16px; --shadow:0 4px 15px rgba(0,0,0,0.05);
+  --nav:65px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-size:15px;line-height:1.8;-webkit-font-smoothing:antialiased}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+
+#app-header{padding:16px 20px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;display:flex;align-items:center;justify-content:space-between;border-radius:0 0 24px 24px;box-shadow:0 4px 20px rgba(138,43,226,0.2);z-index:10}
+#app-header h1{font-size:18px;font-weight:700}
+#app-header .sub{font-size:12px;opacity:.9;margin-top:2px}
+#app-header .clock{font-size:15px;background:rgba(255,255,255,.2);padding:6px 14px;border-radius:12px;font-weight:600}
+
+#app-main{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav) + 20px);-webkit-overflow-scrolling:touch}
+.view{display:none;padding:16px}
+.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.02)}
+.card-title{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;color:var(--primary-dark)}
+.card-title .icon{font-size:20px}
+.sec{font-weight:700;color:var(--primary-dark);margin:16px 0 8px;font-size:14px}
+
+.btn{background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(0.96)}
+.btn:disabled{opacity:.5}
+.btn-sm{padding:8px 14px;font-size:12px;border-radius:10px}
+.btn-outline{background:transparent;color:var(--primary);border:2px solid var(--primary)}
+.btn-ghost{background:var(--primary-light);color:var(--primary-dark)}
+.btn-success{background:var(--success)}
+.btn-danger{background:var(--danger)}
+.btn-block{width:100%}
+
+.fake-input{background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;font-size:14px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;transition:border-color .2s}
+.fake-input:active{border-color:var(--primary);background:var(--primary-light)}
+.fake-input .arrow{font-size:10px;color:var(--text-soft)}
+
+input[type="text"], input[type="number"], textarea{width:100%;padding:12px 16px;border:1.5px solid var(--border);border-radius:12px;font-family:inherit;font-size:14px;background:var(--bg);transition:all .2s;outline:none}
+input:focus, textarea:focus{border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-light)}
+input[type="checkbox"]{width:20px;height:20px;accent-color:var(--primary)}
+label{font-size:13px;font-weight:600;color:var(--text-soft);display:block;margin-bottom:6px;margin-top:14px}
+
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+.soft{color:var(--text-soft);font-size:13px}
+.center{text-align:center}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hidden{display:none!important}
+
+.progress{height:10px;background:var(--border);border-radius:10px;overflow:hidden;margin:10px 0}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:10px;transition:width .5s ease-out}
+.chart-container{display:flex;align-items:flex-end;gap:6px;height:100px;padding:10px 0;margin-top:10px;border-bottom:2px solid var(--border)}
+.chart-bar{flex:1;background:var(--primary-light);border-radius:6px 6px 0 0;position:relative;min-height:4px}
+.chart-bar .val{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--primary-dark)}
+.chart-bar .date{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--text-soft);white-space:nowrap}
+
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pill.success{background:#d1fae5;color:#065f46}
+.pill.warning{background:#fef3c7;color:#92400e}
+.pill.danger{background:#fee2e2;color:#991b1b}
+.pill.info{background:#e0f2fe;color:#0369a1}
+
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.shortcut{background:var(--bg);border-radius:16px;padding:14px 6px;text-align:center;cursor:pointer;transition:all .2s;border:1px solid transparent;display:flex;flex-direction:column;align-items:center}
+.shortcut:active{transform:scale(0.92);background:var(--primary-light);border-color:var(--primary)}
+.shortcut .ic{font-size:28px;margin-bottom:6px}
+.shortcut .lb{font-size:11px;font-weight:600;color:var(--text)}
+
+#app-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav);background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom);border-radius:24px 24px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,0.05)}
+#app-nav button{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit;font-size:11px;color:var(--text-soft);gap:4px;transition:all .2s}
+#app-nav button .icon{font-size:22px;transition:transform .2s}
+#app-nav button.active{color:var(--primary);font-weight:700}
+#app-nav button.active .icon{transform:translateY(-3px) scale(1.1)}
+
+.cal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-title{font-size:17px;font-weight:700;text-align:center;color:var(--primary-dark)}
+.cal-nav{background:var(--primary-light);color:var(--primary);border:none;width:40px;height:40px;border-radius:12px;font-size:20px;font-weight:bold;cursor:pointer}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-wd{text-align:center;font-size:12px;font-weight:700;color:var(--text-soft);padding:8px 0}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;position:relative}
+.cal-day.today{background:var(--primary);color:#fff}
+.cal-day.selected{background:var(--primary-light);color:var(--primary-dark);border:2px solid var(--primary)}
+.cal-day.has-todo::after{content:'';position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--danger)}
+
+.list-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:center}
+.list-item:last-child{border-bottom:none}
+.list-time{font-size:14px;font-weight:700;color:var(--primary);min-width:55px}
+.list-body{flex:1}
+.list-title{font-size:14px;font-weight:600}
+.list-meta{font-size:12px;color:var(--text-soft);margin-top:2px}
+.check-box{width:28px;height:28px;border-radius:8px;border:2px solid var(--border);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;transition:all .2s;flex-shrink:0}
+.check-box.done{background:var(--success);border-color:var(--success);color:#fff}
+.todo-item{display:flex;gap:12px;padding:12px;background:var(--bg);border-radius:12px;margin-bottom:10px;align-items:center}
+
+.ex-card{background:var(--bg);border-radius:12px;padding:12px;text-align:center;cursor:pointer;border:1px solid var(--border)}
+.ex-thumb{width:100%;height:100px;background:#e9ecef;border-radius:8px;margin-bottom:8px;overflow:hidden;display:flex;justify-content:center}
+.ex-thumb svg{width:100%;height:100%}
+.ex-anim-box{width:100%;height:250px;background:var(--bg);border-radius:16px;margin-bottom:16px;border:2px dashed var(--primary-light);overflow:hidden;display:flex;justify-content:center}
+.ex-anim-box svg{width:100%;height:100%}
+
+.water-cups{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0}
+.water-cup{width:45px;height:60px;border-radius:8px 8px 24px 24px;border:2px solid var(--info);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;background:#fff;transition:all .2s}
+.water-cup.filled{background:var(--info);color:#fff}
+.meal-card{background:var(--bg);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.meal-header{display:flex;justify-content:space-between;margin-bottom:8px;align-items:center}
+.meal-title{font-weight:700;color:var(--primary-dark)}
+
+.car-card{background:var(--bg);border-radius:14px;padding:16px;margin-bottom:14px;border-right:4px solid var(--border)}
+.car-card.overdue{border-right-color:var(--danger)}
+.car-card.soon{border-right-color:var(--warning)}
+.car-card.ok{border-right-color:var(--success)}
+.car-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.car-name{font-weight:700;font-size:15px;display:flex;gap:6px;align-items:center}
+.grocery-item{display:flex;gap:12px;padding:12px;background:var(--bg);border-radius:12px;margin-bottom:10px;align-items:center;cursor:pointer}
+
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:9px;border-radius:12px;background:var(--bg);border:1px solid var(--border);font-size:13px;font-weight:600;cursor:pointer;color:var(--text-soft);font-family:inherit}
+.tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.stat .n{font-size:17px;font-weight:800;color:var(--primary-dark)}
+.stat .l{font-size:11px;color:var(--text-soft)}
+.insight{padding:10px 12px;border-radius:10px;font-size:13px;margin-bottom:8px;background:var(--primary-light)}
+.insight.warn{background:#fef3c7}
+.insight.good{background:#d1fae5}
+.insight.info{background:#e0f2fe}
+
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);gap:10px;font-size:14px}
+.set-row:last-child{border-bottom:none}
+.num-in{width:95px;padding:8px 10px;text-align:center}
+
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:2000;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.sheet-overlay.show{display:flex}
+.sheet-content{background:#fff;width:100%;max-width:500px;border-radius:24px 24px 0 0;padding:20px;max-height:88vh;display:flex;flex-direction:column;animation:slideUp .3s cubic-bezier(0.16,1,0.3,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.sheet-title{font-size:16px;font-weight:700;color:var(--primary-dark)}
+.sheet-close{background:var(--bg);border:none;width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--text-soft)}
+.sheet-body{overflow-y:auto;flex:1;padding-bottom:20px;position:relative}
+.picker-item{padding:12px;border-bottom:1px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:15px;text-align:center}
+.picker-item.selected{background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+#form-modal{z-index:1900}
+#picker-modal{z-index:2100}
+
+#toast{position:fixed;bottom:calc(var(--nav) + 20px);left:50%;transform:translateX(-50%) translateY(20px);background:rgba(33,37,41,0.95);color:#fff;padding:12px 24px;border-radius:30px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:3000;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app">
+<header id="app-header">
+  <div><h1 id="page-title">دستیار بهار</h1><div class="sub" id="today-info">—</div></div>
+  <div class="clock" id="clock">--:--</div>
+</header>
+
+<main id="app-main">
+  <!-- HOME -->
+  <section id="view-home" class="view active">
+    <div class="card" style="background:linear-gradient(135deg,var(--primary-light),#fff)">
+      <div style="font-size:18px;font-weight:700;color:var(--primary-dark)" id="greet-text">سلام بهار 🌸</div>
+      <div class="progress mt"><div class="progress-bar" id="home-progress" style="width:0%"></div></div>
+      <div class="soft" id="home-progress-label">پیشرفت امروز</div>
+    </div>
+
+    <div class="card">
+      <div class="shortcuts">
+        <div class="shortcut" data-quick="water"><span class="ic">💧</span><div class="lb">آب</div></div>
+        <div class="shortcut" data-quick="meds"><span class="ic">💊</span><div class="lb">دارو</div></div>
+        <div class="shortcut" data-quick="food"><span class="ic">🍽️</span><div class="lb">غذا</div></div>
+        <div class="shortcut" data-quick="care"><span class="ic">✨</span><div class="lb">پوست</div></div>
+        <div class="shortcut" data-quick="exercise"><span class="ic">🏋️</span><div class="lb">ورزش</div></div>
+        <div class="shortcut" data-quick="weight"><span class="ic">⚖️</span><div class="lb">وزن</div></div>
+        <div class="shortcut" data-quick="car"><span class="ic">🚗</span><div class="lb">ماشین</div></div>
+        <div class="shortcut" data-quick="grocery"><span class="ic">🛒</span><div class="lb">خرید</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="border:2px solid var(--success);background:linear-gradient(135deg,#f0fdf4,#fff)">
+      <div class="card-title" style="color:#065f46"><span class="icon">🍽️</span>وعده‌ی بعدی</div>
+      <div id="home-next-meal">—</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>برنامه امروز</div>
+      <div id="home-schedule-list"></div>
+    </div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section id="view-calendar" class="view">
+    <div class="card">
+      <div class="cal-header">
+        <button class="cal-nav" id="cal-prev">›</button>
+        <div class="cal-title" id="cal-title">—</div>
+        <button class="cal-nav" id="cal-next">‹</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📌</span>جزئیات روز</div>
+      <div id="cal-detail" class="soft mb">برای مشاهده، روی یک روز کلیک کن.</div>
+      <div id="cal-day-todos"></div>
+      <button class="btn btn-outline btn-block btn-sm mt hidden" id="cal-add-todo">➕ افزودن کار</button>
+    </div>
+    <div class="card">
+      <div class="row between mb">
+        <div class="card-title" style="margin:0"><span class="icon">✅</span>همه کارها</div>
+        <button class="btn btn-sm" id="add-todo-btn">➕ جدید</button>
+      </div>
+      <div id="all-todos"></div>
+    </div>
+  </section>
+
+  <!-- SCHEDULE -->
+  <section id="view-schedule" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>برنامه روزانه</div>
+      <div class="soft mb" id="schedule-date">—</div>
+      <div id="schedule-list"></div>
+    </div>
+  </section>
+
+  <!-- EXERCISE -->
+  <section id="view-exercise" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">🏋️</span>ورزش</div>
+      <div class="soft mb" id="ex-week">—</div>
+      <div class="grid-2" id="ex-list"></div>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section id="view-more" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">📂</span>منو</div>
+      <div class="shortcuts" style="grid-template-columns:repeat(3,1fr)">
+        <div class="shortcut" data-open="water"><span class="ic">💧</span><div class="lb">آب</div></div>
+        <div class="shortcut" data-open="food"><span class="ic">🍽️</span><div class="lb">غذا</div></div>
+        <div class="shortcut" data-open="grocery"><span class="ic">🛒</span><div class="lb">خرید</div></div>
+        <div class="shortcut" data-open="care"><span class="ic">✨</span><div class="lb">پوست</div></div>
+        <div class="shortcut" data-open="meds"><span class="ic">💊</span><div class="lb">دارو</div></div>
+        <div class="shortcut" data-open="car"><span class="ic">🚗</span><div class="lb">ماشین</div></div>
+        <div class="shortcut" data-open="weight"><span class="ic">⚖️</span><div class="lb">وزن</div></div>
+        <div class="shortcut" data-open="reports"><span class="ic">📊</span><div class="lb">گزارش</div></div>
+        <div class="shortcut" data-open="settings"><span class="ic">⚙️</span><div class="lb">تنظیمات</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATER -->
+  <section id="view-water" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">💧</span>آب</div>
+      <div class="row between mb">
+        <div class="center"><div style="font-size:20px;font-weight:700;color:var(--primary)" id="w-consumed">۰</div><div class="soft">مصرف (ml)</div></div>
+        <div class="center"><div style="font-size:20px;font-weight:700;color:var(--info)" id="w-goal">۰</div><div class="soft">هدف</div></div>
+        <div class="center"><div style="font-size:20px;font-weight:700;color:var(--warning)" id="w-remaining">۰</div><div class="soft">باقی</div></div>
+      </div>
+      <div class="progress"><div class="progress-bar" id="w-progress" style="width:0%"></div></div>
+      <div class="water-cups" id="water-cups"></div>
+      <button class="btn btn-sm btn-outline btn-block" id="water-reset">↺ صفر کردن امروز</button>
+    </div>
+  </section>
+
+  <!-- FOOD -->
+  <section id="view-food" class="view">
+    <div id="food-list"></div>
+    <div class="card">
+      <div class="card-title"><span class="icon">🗓️</span>۷ روز اخیر</div>
+      <div id="food-history"></div>
+    </div>
+  </section>
+
+  <!-- GROCERY -->
+  <section id="view-grocery" class="view">
+    <div class="card">
+      <div class="row between mb">
+        <div class="card-title" style="margin:0"><span class="icon">🛒</span>لیست خرید هفتگی</div>
+        <button class="btn btn-sm btn-outline" id="reset-grocery">🔄 لیست جدید</button>
+      </div>
+      <div class="soft mb">مواد لازم برای پخت وعده‌های این هفته</div>
+      <div id="grocery-list"></div>
+    </div>
+  </section>
+
+  <!-- CARE -->
+  <section id="view-care" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">✨</span>پوست و مو</div>
+      <div class="soft mb" id="care-date">—</div>
+      <div id="care-today"></div>
+    </div>
+  </section>
+
+  <!-- CAR -->
+  <section id="view-car" class="view">
+    <div class="card" style="background:linear-gradient(135deg,#e0f2fe,#fff)">
+      <div class="card-title" style="color:var(--info)"><span class="icon">🚗</span>مدیریت خودرو</div>
+      <div class="row between mb">
+        <label style="margin:0">کارکرد فعلی (کیلومتر)</label>
+        <input type="number" id="car-odo-input" style="width:130px;padding:6px 10px" placeholder="120000">
+      </div>
+      <button class="btn btn-sm btn-outline btn-block" id="save-odo-btn">ثبت کارکرد</button>
+      <button class="btn btn-block" id="add-car-item-btn" style="margin-top:16px">➕ افزودن سرویس جدید</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">⏰</span>هشدارها</div>
+      <div id="car-alerts">—</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span>سرویس‌ها</div>
+      <div id="car-list">—</div>
+    </div>
+  </section>
+
+  <!-- MEDS -->
+  <section id="view-meds" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">💊</span>دارو</div>
+      <div class="row between mb">
+        <label style="margin:0">ساعت دارو</label>
+        <div class="fake-input" id="med-time-btn" data-pick="off:meds" style="padding:6px 12px;width:120px"><span id="med-time-val">--:--</span><span class="arrow">▼</span></div>
+      </div>
+      <button class="btn btn-success btn-block" id="med-mark-taken">✓ مصرف کردم</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">💊</span>مکمل‌ها</div>
+      <div id="supp-list"></div>
+      <button class="btn btn-outline btn-block btn-sm mt" id="add-supp-btn">➕ افزودن مکمل</button>
+    </div>
+  </section>
+
+  <!-- WEIGHT -->
+  <section id="view-weight" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">⚖️</span>مدیریت وزن</div>
+      <div class="row between mb" style="background:var(--primary-light);padding:10px;border-radius:10px">
+        <div><div class="soft">وزن هدف:</div><div style="font-size:18px;font-weight:700;color:var(--primary-dark)" id="target-weight-display">—</div></div>
+        <button class="btn btn-sm btn-ghost" id="edit-target-btn">تنظیمات</button>
+      </div>
+      <div class="row between mt">
+        <div><div class="soft">آخرین وزن:</div><div style="font-size:18px;font-weight:700;color:var(--info)" id="current-weight-display">—</div></div>
+        <div><div class="soft">باقی‌مانده:</div><div style="font-size:18px;font-weight:700;color:var(--success)" id="remaining-weight-display">—</div></div>
+      </div>
+      <div class="chart-container" id="weight-chart" style="margin-bottom:26px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="icon">➕</span>ثبت وزن جدید</div>
+      <input type="number" id="w-input" step="0.1" placeholder="مثلاً 48.5" class="mb">
+      <div class="fake-input mb" id="w-date-btn"><span id="w-date-val">تاریخ امروز</span><span class="arrow">▼</span></div>
+      <button class="btn btn-block" id="w-save">ذخیره</button>
+    </div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="view-reports" class="view">
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span>گزارش</div>
+      <div class="tabs" id="rep-tabs"></div>
+      <div id="rep-body"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="view-settings" class="view">
+    <div id="settings-body"></div>
+  </section>
+</main>
+
+<nav id="app-nav">
+  <button data-view="home" class="active"><span class="icon">🏠</span>خانه</button>
+  <button data-view="calendar"><span class="icon">📅</span>تقویم</button>
+  <button data-view="schedule"><span class="icon">⏰</span>برنامه</button>
+  <button data-view="exercise"><span class="icon">🏋️</span>ورزش</button>
+  <button data-view="more"><span class="icon">⋯</span>بیشتر</button>
+</nav>
+</div>
+
+<div class="sheet-overlay" id="form-modal">
+  <div class="sheet-content">
+    <div class="sheet-header"><div class="sheet-title" id="form-title">فرم</div><button class="sheet-close" id="form-close">✕</button></div>
+    <div class="sheet-body" id="form-body"></div>
+  </div>
+</div>
+
+<div class="sheet-overlay" id="picker-modal">
+  <div class="sheet-content">
+    <div class="sheet-header"><div class="sheet-title" id="picker-title">انتخاب کنید</div><button class="sheet-close" id="picker-close">✕</button></div>
+    <div class="sheet-body" id="picker-body"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ==================== HELPERS ==================== */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const faDigits = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+const pad2 = n => String(n).padStart(2, '0');
+const toMin = t => { const p = String(t).split(':').map(Number); return p[0]*60 + (p[1]||0); };
+const fromMin = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return pad2(Math.floor(m/60)) + ':' + pad2(m % 60); };
+const normOff = d => { let x = ((d % 1440) + 1440) % 1440; if (x >= 720) x -= 1440; return x; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const nowMinutes = () => { const d = new Date(); return d.getHours()*60 + d.getMinutes(); };
+const nowHM = () => fromMin(nowMinutes());
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2200); }
+
+/* ==================== JALALI CALENDAR ==================== */
+const BREAKS = [-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+const _div = (a,b) => ~~(a/b);
+const _mod = (a,b) => a - ~~(a/b)*b;
+function jalCal(jy, wl){
+  const bl = BREAKS.length; let gy = jy + 621, leapJ = -14, jp = BREAKS[0], jm, jump = 0, leap = 0, leapG, march, n, i;
+  for (i = 1; i < bl; i++) { jm = BREAKS[i]; jump = jm - jp; if (jy < jm) break; leapJ = leapJ + _div(jump,33)*8 + _div(_mod(jump,33),4); jp = jm; }
+  n = jy - jp; leapJ = leapJ + _div(n,33)*8 + _div(_mod(n,33)+3,4);
+  if (_mod(jump,33) === 4 && jump - n === 4) leapJ += 1;
+  leapG = _div(gy,4) - _div((_div(gy,100)+1)*3,4) - 150; march = 20 + leapJ - leapG;
+  if (!wl) { if (jump - n < 6) n = n - jump + _div(jump+4,33)*33; leap = _mod(_mod(n+1,33)-1,4); if (leap === -1) leap = 4; }
+  return { leap, gy, march };
+}
+function g2d(gy, gm, gd){ let d = _div((gy + _div(gm-8,6) + 100100)*1461,4) + _div(153*_mod(gm+9,12)+2,5) + gd - 34840408; d = d - _div(_div(gy+100100+_div(gm-8,6),100)*3,4) + 752; return d; }
+function d2g(jdn){ let j = 4*jdn + 139361631; j = j + _div(_div(4*jdn + 183187720,146097)*3,4)*4 - 3908; const i = _div(_mod(j,1461),4)*5 + 308; const gd = _div(_mod(i,153),5) + 1; const gm = _mod(_div(i,153),12) + 1; const gy = _div(j,1461) - 100100 + _div(8-gm,6); return { gy, gm, gd }; }
+function j2d(jy, jm, jd){ const r = jalCal(jy, true); return g2d(r.gy,3,r.march) + (jm-1)*31 - _div(jm,7)*(jm-7) + jd - 1; }
+function d2j(jdn){ const gy = d2g(jdn).gy; let jy = gy - 621, jd, jm, k; const r = jalCal(jy, false); const jdn1f = g2d(gy,3,r.march); k = jdn - jdn1f; if (k >= 0) { if (k <= 185) { jm = 1 + _div(k,31); jd = _mod(k,31)+1; return { jy, jm, jd }; } else k -= 186; } else { jy -= 1; k += 179; if (r.leap === 1) k += 1; } jm = 7 + _div(k,30); jd = _mod(k,30)+1; return { jy, jm, jd }; }
+function g2j(gy,gm,gd){ return d2j(g2d(gy,gm,gd)); }
+function j2g(jy,jm,jd){ return d2g(j2d(jy,jm,jd)); }
+function isLeapJ(jy){ try { return jalCal(jy,false).leap === 0; } catch(e){ return false; } }
+function daysInJMonth(jy, jm){ if (jm<=6) return 31; if (jm<=11) return 30; return isLeapJ(jy)?30:29; }
+function jWeekday(jy, jm, jd){ const g = j2g(jy,jm,jd); return (new Date(g.gy,g.gm-1,g.gd).getDay()+1)%7; }
+const JM = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const WD = ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه'];
+function todayJ(){ const n = new Date(); return g2j(n.getFullYear(), n.getMonth()+1, n.getDate()); }
+function jalaliKey(jy, jm, jd){ return jy + '-' + pad2(jm) + '-' + pad2(jd); }
+function todayKey(){ const j = todayJ(); return jalaliKey(j.jy, j.jm, j.jd); }
+function jDateStr(jy,jm,jd){ return faDigits(jd)+' '+JM[jm-1]+' '+faDigits(jy); }
+function formatDateKey(key){ if (!key) return ''; const p = key.split('-').map(Number); if(p.length!==3) return key; return faDigits(p[2]) + ' ' + JM[p[1]-1] + ' ' + faDigits(p[0]); }
+function lastNDays(n){
+  const out = [];
+  for (let i = n-1; i >= 0; i--) {
+    const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - i);
+    const j = g2j(d.getFullYear(), d.getMonth()+1, d.getDate());
+    out.push({ date: d, key: jalaliKey(j.jy, j.jm, j.jd), label: faDigits(j.jd) });
+  }
+  return out;
+}
+const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+
+/* ==================== STORAGE ==================== */
+const DB_NAME = 'pa_db_v10', DB_VER = 1;
+let _db = null, _useLS = false;
+const LSX = {
+  get(k){ try { return JSON.parse(localStorage.getItem('pa_' + k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('pa_' + k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem('pa_' + k); } catch(e){} },
+  keys(p){ return Object.keys(localStorage).filter(k => k.startsWith('pa_' + p)).map(k => k.slice(3)); }
+};
+async function openDB(){
+  try {
+    _db = await new Promise((res, rej) => {
+      const req = indexedDB.open(DB_NAME, DB_VER);
+      req.onupgradeneeded = e => {
+        const db = e.target.result;
+        ['settings','logs','weights','mealChoices','grocery'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n); });
+        ['todos','supps','carItems'].forEach(n => { if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath:'id' }); });
+      };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+      req.onblocked = () => rej(new Error('blocked'));
+    });
+  } catch(e) { _useLS = true; }
+}
+function dGet(store, key){
+  if (_useLS) return Promise.resolve(LSX.get(store + ':' + key));
+  return new Promise((res, rej) => { const r = _db.transaction(store,'readonly').objectStore(store).get(key); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+function dPut(store, val, key){
+  if (_useLS) { LSX.set(store + ':' + (key !== undefined ? key : val.id), val); return Promise.resolve(); }
+  return new Promise((res, rej) => {
+    const tx = _db.transaction(store,'readwrite'); const os = tx.objectStore(store);
+    const r = key !== undefined ? os.put(val, key) : os.put(val);
+    r.onsuccess = () => res(); r.onerror = () => rej(r.error);
+  });
+}
+function dAll(store){
+  if (_useLS) return Promise.resolve(LSX.keys(store + ':').map(k => LSX.get(k)).filter(Boolean));
+  return new Promise((res, rej) => { const r = _db.transaction(store,'readonly').objectStore(store).getAll(); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+}
+function dDel(store, key){
+  if (_useLS) { LSX.del(store + ':' + key); return Promise.resolve(); }
+  return new Promise((res, rej) => { const r = _db.transaction(store,'readwrite').objectStore(store).delete(key); r.onsuccess = () => res(); r.onerror = () => rej(r.error); });
+}
+
+/* ==================== SETTINGS & SCHEDULE DEFINITIONS ==================== */
+// off = دقیقه‌ی بعد از ساعت بیدار شدن
+const ITEMS = [
+  { id:'water_am',    ti:'آب صبحگاهی',          ic:'💧', off:5 },
+  { id:'skin_am',     ti:'مراقبت صبح پوست',     ic:'✨', off:15 },
+  { id:'breakfast',   ti:'صبحانه',              ic:'🍳', off:30,  meal:true },
+  { id:'snack_am',    ti:'میان‌وعده صبح',       ic:'🍌', off:180, meal:true },
+  { id:'exercise',    ti:'تمرین خانگی',         ic:'🏋️', off:270 },
+  { id:'lunch',       ti:'ناهار',               ic:'🍚', off:345, meal:true },
+  { id:'snack_pre',   ti:'میان‌وعده قبل کار',   ic:'🍞', off:450, meal:true },
+  { id:'work_start',  ti:'شروع کار',            ic:'💼', off:510 },
+  { id:'meds',        ti:'داروی تجویزشده',      ic:'💊', off:570 },
+  { id:'snack_work',  ti:'میان‌وعده محل کار',   ic:'🍇', off:660, meal:true },
+  { id:'work_end',    ti:'پایان کار',           ic:'🏠', off:810 },
+  { id:'dinner',      ti:'شام',                 ic:'🍲', off:825, meal:true },
+  { id:'skin_pm',     ti:'مراقبت شب پوست',      ic:'🌙', off:855 },
+  { id:'sleep',       ti:'خواب',                ic:'😴', off:900 }
+];
+const CARE_ITEMS = [
+  { id:'shampoo',     ti:'حمام و شست‌وشوی مو',  ic:'🚿', off:870, days:[0,2,4,5], label:'شنبه، دوشنبه، چهارشنبه، پنجشنبه' },
+  { id:'hair',        ti:'مراقبت روزانه مو',    ic:'💇', off:870, days:[1,3,6],   label:'یکشنبه، سه‌شنبه، جمعه' },
+  { id:'oil_therapy', ti:'روغن‌تراپی مو',       ic:'🛢️', off:810, days:[5],       label:'پنجشنبه' },
+  { id:'hair_mask',   ti:'ماسک مو',             ic:'🥑', off:885, days:[5],       label:'پنجشنبه' }
+];
+const CARE_STEPS = {
+  skin_am:'۱. شست‌وشو با آب ولرم | ۲. مرطوب‌کننده (گلیسیرین/سرامید) | ۳. ضدآفتاب SPF 30+',
+  skin_pm:'۱. پاک‌کردن ضدآفتاب | ۲. شوینده ملایم | ۳. مرطوب‌کننده غنی‌تر',
+  shampoo:'شامپوی ملایم | نرم‌کننده ساقه | آب ولرم | خشک‌کردن بدون مالش',
+  hair:'شانه‌کردن آرام | بدون حرارت زیاد | بستن با کش نرم',
+  oil_therapy:'مقدار کم روغن سبک روی ساقه و نوک | ۳۰ تا ۶۰ دقیقه قبل از حمام',
+  hair_mask:'ماسک را ۱۰ تا ۱۵ دقیقه روی موها نگه دار، بعد بشوی.'
+};
+const DEFAULT_OFFSETS = Object.fromEntries([...ITEMS, ...CARE_ITEMS].map(i => [i.id, i.off]));
+const DEFAULTS = {
+  wakeTime:'07:30',
+  offsets: clone(DEFAULT_OFFSETS),
+  waterGoal:2000, cupSize:250,
+  startWeight:48, targetWeight:55,
+  calorieGoal:1600,
+  exerciseDaysGoal:3,
+  notify:true, vibrate:true, browserNotify:false
+};
+function mergeSettings(s){
+  const r = clone(DEFAULTS);
+  if (s) Object.keys(s).forEach(k => { if (k === 'offsets') Object.assign(r.offsets, s.offsets); else r[k] = s[k]; });
+  r.offsets = { ...DEFAULT_OFFSETS, ...r.offsets };
+  return r;
+}
+
+/* ==================== MEALS (غذاها) ==================== */
+const MEALS = [
+  { id:'breakfast',  items:'۲ تخم‌مرغ + نان + خرما + گردو', alts:['املت سیب‌زمینی','حلیم گندم','نان و پنیر گیاهی'] },
+  { id:'snack_am',   items:'موز + گردو + کشمش',              alts:['خرما و گردو','میوه فصل','نان و عسل'] },
+  { id:'lunch',      items:'برنج + مرغ + سالاد',             alts:['عدس‌پلو','خوراک لوبیا','قیمه سویا','ماهی','کوکو سبزی','ماکارونی'] },
+  { id:'snack_pre',  items:'نان + تخم‌مرغ + خیار',           alts:['نان و مربا','میوه و گردو','سیب‌زمینی پخته'] },
+  { id:'snack_work', items:'خرما + گردو + میوه',             alts:['ساندویچ تخم‌مرغ','نان و عسل','کیک خانگی'] },
+  { id:'dinner',     items:'عدسی + تخم‌مرغ + سیب‌زمینی',     alts:['خوراک لوبیا','سوپ جو','کتلت','میرزا قاسمی','آش رشته','املت'] }
+];
+const MEAL_IDS = MEALS.map(m => m.id);
+const mealDef = id => MEALS.find(m => m.id === id);
+const mealOpts = m => [m.items, ...m.alts];
+const itemTitle = id => (ITEMS.find(i => i.id === id) || {}).ti || id;
+const itemIcon = id => (ITEMS.find(i => i.id === id) || {}).ic || '🍽️';
+
+const DEFAULT_GROCERY = [
+  { id:'g1', name:'تخم‌مرغ (۳۰ عدد)', done:false },
+  { id:'g2', name:'نان (برای یک هفته)', done:false },
+  { id:'g3', name:'برنج (۱ کیلو)', done:false },
+  { id:'g4', name:'مرغ (۱ کیلو)', done:false },
+  { id:'g5', name:'گوشت چرخ‌کرده (نیم کیلو)', done:false },
+  { id:'g6', name:'عدس (نیم کیلو)', done:false },
+  { id:'g7', name:'لوبیا (نیم کیلو)', done:false },
+  { id:'g8', name:'سیب‌زمینی (۱.۵ کیلو)', done:false },
+  { id:'g9', name:'بادمجان (۴ عدد)', done:false },
+  { id:'g10', name:'خرما (۵۰۰ گرم)', done:false },
+  { id:'g11', name:'گردو (۲۰۰ گرم)', done:false },
+  { id:'g12', name:'کشمش (۱۰۰ گرم)', done:false },
+  { id:'g13', name:'موز و میوه فصل (۱.۵ کیلو)', done:false },
+  { id:'g14', name:'روغن مایع (۱ بطری)', done:false },
+  { id:'g15', name:'پنیر گیاهی (۲۰۰ گرم)', done:false },
+  { id:'g16', name:'سبزیجات و سالاد (۱ کیلو)', done:false },
+  { id:'g17', name:'سبزی خوردن/کوکو (۳۰۰ گرم)', done:false },
+  { id:'g18', name:'ماهی (۵۰۰ گرم)', done:false },
+  { id:'g19', name:'ماکارونی (۱ بسته)', done:false },
+  { id:'g20', name:'جو پرک (۲۰۰ گرم)', done:false },
+  { id:'g21', name:'رشته آشی (۱ بسته)', done:false }
+];
+
+/* ==================== STATE ==================== */
+const state = { settings: clone(DEFAULTS), schedule: [], carOdo: 0, dateKey: '' };
+let draft = null, currentView = 'home', repPeriod = 'week', wDateKey = null, calY, calM, calSel = null, resetArmed = false;
+
+async function saveSettings(){ await dPut('settings', state.settings, 'main'); }
+async function getDayLog(key){ const l = await dGet('logs', key); return Object.assign({ key, done:{}, doneAt:{}, water:0 }, l || {}); }
+async function saveDayLog(key, log){ await dPut('logs', log, key); }
+async function setDone(id, val){
+  const key = todayKey(); const l = await getDayLog(key);
+  l.done = l.done || {}; l.doneAt = l.doneAt || {};
+  if (val) { l.done[id] = true; l.doneAt[id] = nowHM(); }
+  else { delete l.done[id]; delete l.doneAt[id]; }
+  await saveDayLog(key, l);
+}
+async function toggleDone(id){ const l = await getDayLog(todayKey()); await setDone(id, !(l.done && l.done[id])); }
+async function setWater(v){ const key = todayKey(); const l = await getDayLog(key); l.water = v; await saveDayLog(key, l); }
+async function tapWater(i){
+  const cup = state.settings.cupSize || 250; const l = await getDayLog(todayKey());
+  const target = (i+1) * cup;
+  await setWater(l.water >= target ? i*cup : target);
+}
+
+/* ==================== SCHEDULE (وابسته به ساعت بیدار شدن) ==================== */
+const offOf = (id, src) => { const o = (src || state.settings).offsets; return (o && o[id] != null) ? o[id] : DEFAULT_OFFSETS[id]; };
+function entry(id, t, ti, ic, meal){
+  return { id, t, ti, ic, meal: !!meal, rel: (toMin(t) - toMin(state.settings.wakeTime) + 1440) % 1440 };
+}
+function scheduleFor(date){
+  const s = state.settings, wk = toMin(s.wakeTime);
+  const dow = (date.getDay() + 1) % 7;
+  const list = [entry('wake', s.wakeTime, 'بیدارشدن', '☀️')];
+  ITEMS.forEach(it => list.push(entry(it.id, fromMin(wk + offOf(it.id)), it.ti, it.ic, it.meal)));
+  CARE_ITEMS.filter(c => c.days.includes(dow)).forEach(c => list.push(entry(c.id, fromMin(wk + offOf(c.id)), c.ti, c.ic)));
+  return list.sort((a,b) => a.rel - b.rel);
+}
+async function buildTodaySchedule(){
+  const list = scheduleFor(new Date());
+  const key = todayKey();
+  (await dAll('todos')).filter(t => t.date === key && t.time && !t.done)
+    .forEach(t => list.push(entry('todo_' + t.id, t.time, 'کار: ' + t.title, '✅')));
+  (await dAll('supps')).forEach(s => list.push(entry('supp_' + s.id, s.time, 'مکمل: ' + s.name, '💊')));
+  return list.sort((a,b) => a.rel - b.rel);
+}
+async function rebuildSchedule(){ state.schedule = await buildTodaySchedule(); state.dateKey = todayKey(); }
+
+/* ==================== MEAL ROTATION (بدون تکرار) ==================== */
+// هر وعده هر بار از گزینه‌ای انتخاب می‌شه که کمترین فاصله رو از آخرین استفاده‌اش داره
+// و هیچ غذایی در یک روز دوبار نمی‌آد.
+async function ensureTodayMeals(){
+  const key = todayKey();
+  let ch = await dGet('mealChoices', key);
+  if (ch) return ch;
+  const dNum = dayNum(new Date());
+  const last = (await dGet('settings','mealLast')) || {};
+  ch = {};
+  const usedToday = new Set();
+  for (const m of MEALS) {
+    const opts = mealOpts(m), used = last[m.id] || {};
+    let best = [], bv = Infinity;
+    opts.forEach((txt, i) => {
+      if (usedToday.has(txt)) return;
+      const v = used[i] ?? -Infinity;
+      if (v < bv) { bv = v; best = [i]; } else if (v === bv) best.push(i);
+    });
+    const pick = best.length ? best[Math.floor(Math.random() * best.length)] : 0;
+    ch[m.id] = pick; usedToday.add(opts[pick]);
+    last[m.id] = { ...used, [pick]: dNum };
+  }
+  await dPut('mealChoices', ch, key);
+  await dPut('settings', last, 'mealLast');
+  return ch;
+}
+async function replaceMeal(slot){
+  const ch = await ensureTodayMeals();
+  const m = mealDef(slot), opts = mealOpts(m);
+  const todayTexts = new Set(Object.entries(ch).filter(([s]) => s !== slot)
+    .map(([s,i]) => mealOpts(mealDef(s))[i]));
+  const last = (await dGet('settings','mealLast')) || {}, used = last[slot] || {};
+  let best = [], bv = Infinity;
+  opts.forEach((txt, i) => {
+    if (i === ch[slot] || todayTexts.has(txt)) return;
+    const v = used[i] ?? -Infinity;
+    if (v < bv) { bv = v; best = [i]; } else if (v === bv) best.push(i);
+  });
+  if (!best.length) { toast('گزینه‌ی دیگه‌ای نیست'); return; }
+  const pick = best[Math.floor(Math.random() * best.length)];
+  ch[slot] = pick; last[slot] = { ...used, [pick]: dayNum(new Date()) };
+  await dPut('mealChoices', ch, todayKey());
+  await dPut('settings', last, 'mealLast');
+}
+const mealText = (slot, ch) => mealOpts(mealDef(slot))[(ch && ch[slot]) || 0];
+
+/* ==================== EXERCISE POSES ==================== */
+function buildStick(svg){
+  svg.setAttribute('viewBox','0 0 200 300');
+  svg.innerHTML = `
+    <line x1="15" y1="278" x2="185" y2="278" stroke="#ccc" stroke-width="2" stroke-dasharray="4 4"/>
+    <line data-p="torso" stroke="#8a2be2" stroke-width="7" stroke-linecap="round"/>
+    <line data-p="a1" stroke="#8a2be2" stroke-width="6" stroke-linecap="round"/><line data-p="a2" stroke="#8a2be2" stroke-width="6" stroke-linecap="round"/>
+    <line data-p="a3" stroke="#8a2be2" stroke-width="6" stroke-linecap="round"/><line data-p="a4" stroke="#8a2be2" stroke-width="6" stroke-linecap="round"/>
+    <line data-p="l1" stroke="#343a40" stroke-width="7" stroke-linecap="round"/><line data-p="l2" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
+    <line data-p="l3" stroke="#343a40" stroke-width="7" stroke-linecap="round"/><line data-p="l4" stroke="#343a40" stroke-width="7" stroke-linecap="round"/>
+    <circle data-p="head" r="14" fill="#8a2be2"/>`;
+  const m = {}; svg.querySelectorAll('[data-p]').forEach(e => m[e.dataset.p] = e); return m;
+}
+function updateStick(m, j){
+  m.head.setAttribute('cx', j.head[0]); m.head.setAttribute('cy', j.head[1]);
+  const setL = (el,a,b) => { el.setAttribute('x1',a[0]); el.setAttribute('y1',a[1]); el.setAttribute('x2',b[0]); el.setAttribute('y2',b[1]); };
+  setL(m.torso, j.neck, j.hip); setL(m.a1, j.sh_l, j.el_l); setL(m.a2, j.el_l, j.ha_l); setL(m.a3, j.sh_r, j.el_r); setL(m.a4, j.el_r, j.ha_r);
+  setL(m.l1, j.hip, j.kn_l); setL(m.l2, j.kn_l, j.an_l); setL(m.l3, j.hip, j.kn_r); setL(m.l4, j.kn_r, j.an_r);
+}
+const lerp = (a,b,t) => a + (b-a)*t;
+function lerpPose(A,B,t){ const o = {}; for (const k in A) o[k] = [lerp(A[k][0],B[k][0],t), lerp(A[k][1],B[k][1],t)]; return o; }
+
+const P_stand = { head:[100,50], neck:[100,68], hip:[100,155], sh_l:[100,70], el_l:[92,110], ha_l:[88,150], sh_r:[100,70], el_r:[108,110], ha_r:[112,150], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+const P_squat = { head:[112,80], neck:[108,98], hip:[85,180], sh_l:[106,100], el_l:[88,130], ha_l:[75,160], sh_r:[110,100], el_r:[125,130], ha_r:[138,160], kn_l:[118,205], an_l:[95,265], kn_r:[128,205], an_r:[105,265] };
+const P_lieFlat = { head:[42,255], neck:[58,255], hip:[125,255], sh_l:[58,255], el_l:[75,255], ha_l:[95,255], sh_r:[58,255], el_r:[75,255], ha_r:[95,255], kn_l:[140,215], an_l:[158,255], kn_r:[145,215], an_r:[163,255] };
+const P_bridge = { head:[42,255], neck:[58,255], hip:[125,205], sh_l:[58,255], el_l:[75,255], ha_l:[95,255], sh_r:[58,255], el_r:[75,255], ha_r:[95,255], kn_l:[155,185], an_l:[158,255], kn_r:[160,185], an_r:[163,255] };
+const P_allFours = { head:[65,140], neck:[78,152], hip:[135,158], sh_l:[78,155], el_l:[70,200], ha_l:[68,235], sh_r:[80,155], el_r:[72,200], ha_r:[70,235], kn_l:[140,205], an_l:[150,250], kn_r:[145,205], an_r:[155,250] };
+const P_birdDog = { head:[68,140], neck:[80,152], hip:[135,155], sh_l:[80,155], el_l:[70,140], ha_l:[48,130], sh_r:[82,155], el_r:[76,200], ha_r:[74,235], kn_l:[140,200], an_l:[152,245], kn_r:[148,180], an_r:[175,165] };
+const P_catStart = { head:[60,155], neck:[75,158], hip:[135,158], sh_l:[75,158], el_l:[68,200], ha_l:[66,235], sh_r:[77,158], el_r:[70,200], ha_r:[68,235], kn_l:[140,205], an_l:[150,250], kn_r:[145,205], an_r:[155,250] };
+const P_catArch = { head:[55,135], neck:[72,145], hip:[135,145], sh_l:[72,148], el_l:[65,200], ha_l:[63,235], sh_r:[74,148], el_r:[67,200], ha_r:[65,235], kn_l:[140,205], an_l:[150,250], kn_r:[145,205], an_r:[155,250] };
+const P_clamClose = { head:[35,235], neck:[55,245], hip:[125,250], sh_l:[55,245], el_l:[60,260], ha_l:[80,265], sh_r:[55,245], el_r:[60,260], ha_r:[80,265], kn_l:[140,215], an_l:[160,240], kn_r:[140,215], an_r:[160,240] };
+const P_clamOpen = { head:[35,235], neck:[55,245], hip:[125,250], sh_l:[55,245], el_l:[60,260], ha_l:[80,265], sh_r:[55,245], el_r:[60,260], ha_r:[80,265], kn_l:[140,215], an_l:[160,240], kn_r:[150,190], an_r:[170,225] };
+const P_plank = { head:[55,155], neck:[70,165], hip:[130,170], sh_l:[70,168], el_l:[62,200], ha_l:[58,225], sh_r:[72,168], el_r:[64,200], ha_r:[60,225], kn_l:[145,195], an_l:[170,225], kn_r:[150,195], an_r:[175,225] };
+const P_plankUp = { head:[55,150], neck:[70,160], hip:[130,163], sh_l:[70,163], el_l:[62,195], ha_l:[58,220], sh_r:[72,163], el_r:[64,195], ha_r:[60,220], kn_l:[145,190], an_l:[170,220], kn_r:[150,190], an_r:[175,220] };
+const P_wallAngelW = { head:[100,50], neck:[100,68], hip:[100,155], sh_l:[100,70], el_l:[72,72], ha_l:[85,38], sh_r:[100,70], el_r:[128,72], ha_r:[115,38], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+const P_wallAngelY = { head:[100,50], neck:[100,68], hip:[100,155], sh_l:[100,70], el_l:[88,40], ha_l:[75,8], sh_r:[100,70], el_r:[112,40], ha_r:[125,8], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+const P_neckTiltR = { head:[128,50], neck:[100,68], hip:[100,155], sh_l:[100,70], el_l:[92,110], ha_l:[88,150], sh_r:[100,70], el_r:[108,110], ha_r:[112,150], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+const P_chestStretch = { head:[100,48], neck:[100,68], hip:[100,155], sh_l:[100,70], el_l:[70,90], ha_l:[45,110], sh_r:[100,70], el_r:[130,90], ha_r:[155,110], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+const P_leanIn = { head:[115,62], neck:[110,80], hip:[100,155], sh_l:[110,82], el_l:[128,105], ha_l:[142,125], sh_r:[112,82], el_r:[132,105], ha_r:[146,125], kn_l:[95,210], an_l:[95,265], kn_r:[105,210], an_r:[105,265] };
+
+const EXERCISES = [
+  { name:'اسکات', target:'پایین‌تنه', reps:'۳ ست × ۱۲ تکرار', frames:[P_stand, P_squat], desc:'زانوها را خم کنید و لگن را عقب ببرید.' },
+  { name:'پل باسن', target:'باسن', reps:'۳ ست × ۱۵ تکرار', frames:[P_lieFlat, P_bridge], desc:'لگن را بالا ببرید و شکم را منقبض کنید.' },
+  { name:'Bird Dog', target:'مرکز بدن', reps:'۲ ست × ۱۰ تکرار', frames:[P_allFours, P_birdDog], desc:'دست و پای مخالف را همزمان دراز کنید.' },
+  { name:'Cat-Cow', target:'ستون فقرات', reps:'۱۰ تکرار آرام', frames:[P_catStart, P_catArch], desc:'حرکت آرام بین قوس و گردی کمر.' },
+  { name:'Clamshell', target:'باسن', reps:'۲ ست × ۱۵ تکرار', frames:[P_clamClose, P_clamOpen], desc:'زانوی بالا را باز و بسته کنید.' },
+  { name:'پلانک', target:'شکم و کمر', reps:'۳۰ ثانیه نگه دارید', frames:[P_plank, P_plankUp], desc:'بدن را صاف نگه دارید و نفس بکشید.' },
+  { name:'Wall Angels', target:'پوسچر', reps:'۲ ست × ۱۰ تکرار', frames:[P_wallAngelW, P_wallAngelY], desc:'پشت به دیوار، دست‌ها را از W به Y ببرید.' },
+  { name:'کشش گردن', target:'گردن', reps:'۲۰ ثانیه هر طرف', frames:[P_stand, P_neckTiltR], desc:'سر را به آرامی به پهلو خم کنید.' },
+  { name:'کشش سینه', target:'سینه و شانه', reps:'۳۰ ثانیه نگه دارید', frames:[P_stand, P_chestStretch], desc:'دست‌ها را عقب ببرید و سینه را باز کنید.' },
+  { name:'Wall Push-Up', target:'سینه و بازو', reps:'۲ ست × ۱۰ تکرار', frames:[P_stand, P_leanIn], desc:'به دیوار تکیه داده و آرنج‌ها را خم کنید.' }
+];
+let stopAnim = null;
+function animateExercise(svg, frames){
+  const m = buildStick(svg);
+  const start = performance.now(); let stopped = false, raf = 0;
+  function loop(t){
+    if (stopped) return;
+    const cyc = ((t - start) % 3000) / 1500;
+    const ph = cyc < 1 ? cyc : 2 - cyc;
+    const e = ph < 0.5 ? 2*ph*ph : 1 - 2*(1-ph)*(1-ph);
+    updateStick(m, lerpPose(frames[0], frames[1], e));
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  return () => { stopped = true; cancelAnimationFrame(raf); };
+}
+function openExercise(ex){
+  $('#form-title').textContent = ex.name;
+  $('#form-body').innerHTML = `
+    <div class="ex-anim-box"><svg id="ex-svg"></svg></div>
+    <div class="row between" style="background:var(--primary-light);padding:10px;border-radius:10px;margin-bottom:10px">
+      <span style="font-weight:700;color:var(--primary-dark)">${ex.target}</span>
+      <span class="pill" style="background:#fff">${ex.reps}</span>
+    </div>
+    <div class="soft mt mb">${ex.desc}</div>
+    <button class="btn btn-success btn-block" id="ex-done">✓ انجام دادم</button>
+    <button class="btn btn-outline btn-block mt" id="ex-close">بستن</button>`;
+  $('#form-modal').classList.add('show');
+  stopAnim = animateExercise($('#ex-svg'), ex.frames);
+  $('#ex-done').onclick = async () => { await setDone('ex_' + ex.name, true); await setDone('exercise', true); toast('✓ ثبت شد'); closeForm(); refreshActive(); };
+  $('#ex-close').onclick = closeForm;
+}
+function renderExercise(){
+  $('#ex-list').innerHTML = EXERCISES.map((ex, i) => `
+    <div class="ex-card" data-ex="${i}">
+      <div class="ex-thumb"><svg id="thumb-${i}"></svg></div>
+      <div style="font-weight:700;font-size:13px">${ex.name}</div>
+      <div class="soft" style="font-size:11px">${ex.reps}</div>
+    </div>`).join('');
+  setTimeout(() => EXERCISES.forEach((ex, i) => { const svg = document.getElementById('thumb-' + i); if (svg) updateStick(buildStick(svg), ex.frames[0]); }), 50);
+  (async () => {
+    const logs = Object.fromEntries((await dAll('logs')).map(l => [l.key, l]));
+    const week = lastNDays(7); const cnt = week.filter(d => logs[d.key] && logs[d.key].done && logs[d.key].done.exercise).length;
+    $('#ex-week').textContent = `این هفته: ${faDigits(cnt)} از ${faDigits(state.settings.exerciseDaysGoal)} روز (هدف)`;
+  })();
+}
+
+/* ==================== MODALS & PICKERS ==================== */
+function closeForm(){ if (stopAnim) { stopAnim(); stopAnim = null; } $('#form-modal').classList.remove('show'); }
+function closePicker(){ $('#picker-modal').classList.remove('show'); }
+$('#form-close').onclick = closeForm;
+$('#picker-close').onclick = closePicker;
+
+function showJalaliDatePicker(title, curKey, cb){
+  let [jy, jm, jd] = curKey ? curKey.split('-').map(Number) : (() => { const t = todayJ(); return [t.jy, t.jm, t.jd]; })();
+  const draw = () => {
+    const maxD = daysInJMonth(jy, jm), first = jWeekday(jy, jm, 1);
+    let h = `<div class="row between mb">
+      <button class="btn btn-sm btn-outline" data-act="pm">‹ ${JM[(jm+10)%12]}</button>
+      <div style="font-weight:700">${JM[jm-1]} ${faDigits(jy)}</div>
+      <button class="btn btn-sm btn-outline" data-act="nm">${JM[jm%12]} ›</button></div>`;
+    h += `<div class="cal-grid">${WD.map(w => `<div class="cal-wd" style="font-size:10px">${w[0]}</div>`).join('')}</div><div class="cal-grid">`;
+    for (let i = 0; i < first; i++) h += '<div></div>';
+    for (let d = 1; d <= maxD; d++) h += `<div class="cal-day ${d === jd ? 'selected' : ''}" data-d="${d}">${faDigits(d)}</div>`;
+    h += '</div>';
+    $('#picker-title').textContent = title;
+    $('#picker-body').innerHTML = h;
+    $('#picker-modal').classList.add('show');
+  };
+  $('#picker-body').onclick = e => {
+    const a = e.target.closest('[data-act]'), dd = e.target.closest('[data-d]');
+    if (a) { if (a.dataset.act === 'pm') { jm--; if (jm < 1) { jm = 12; jy--; } } else { jm++; if (jm > 12) { jm = 1; jy++; } } jd = Math.min(jd, daysInJMonth(jy, jm)); draw(); return; }
+    if (dd) { jd = +dd.dataset.d; cb(jalaliKey(jy, jm, jd), jDateStr(jy, jm, jd)); closePicker(); }
+  };
+  draw();
+}
+
+function showTimePicker(title, cur, cb){
+  let [h, m] = (cur || '12:00').split(':').map(Number);
+  $('#picker-title').textContent = title;
+  $('#picker-body').innerHTML = `
+    <div style="display:flex;justify-content:center;gap:12px;font-size:32px;font-weight:800;color:var(--primary);margin:12px 0">
+      <span id="tp-dh">${pad2(h)}</span><span>:</span><span id="tp-dm">${pad2(m)}</span>
+    </div>
+    <div class="row" style="gap:10px;align-items:stretch">
+      <div class="tp-list" id="tp-h">${Array.from({length:24}, (_,i) => `<div class="picker-item ${i===h?'selected':''}" data-h="${i}">${pad2(i)}</div>`).join('')}</div>
+      <div class="tp-list" id="tp-m">${Array.from({length:60}, (_,i) => `<div class="picker-item ${i===m?'selected':''}" data-m="${i}">${pad2(i)}</div>`).join('')}</div>
+    </div>
+    <button class="btn btn-block mt" id="tp-ok">تایید</button>`;
+  $('#picker-modal').classList.add('show');
+  setTimeout(() => { const a = $('#tp-h .selected'), b = $('#tp-m .selected'); if (a) a.scrollIntoView({block:'center'}); if (b) b.scrollIntoView({block:'center'}); }, 60);
+  $('#picker-body').onclick = e => {
+    const hh = e.target.closest('[data-h]'), mm = e.target.closest('[data-m]');
+    if (hh) { h = +hh.dataset.h; $$('#tp-h .picker-item').forEach(x => x.classList.toggle('selected', x === hh)); $('#tp-dh').textContent = pad2(h); return; }
+    if (mm) { m = +mm.dataset.m; $$('#tp-m .picker-item').forEach(x => x.classList.toggle('selected', x === mm)); $('#tp-dm').textContent = pad2(m); return; }
+    if (e.target.closest('#tp-ok')) { cb(pad2(h) + ':' + pad2(m)); closePicker(); }
+  };
+}
+
+/* ==================== NOTIFICATIONS ==================== */
+function beep(){
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination); o.frequency.value = 800;
+    g.gain.setValueAtTime(0.1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.start(); o.stop(ctx.currentTime + 0.5);
+  } catch(e){}
+}
+const Notifier = {
+  fired(){ const f = LSX.get('fired'); return (f && f.date === todayKey()) ? f : { date: todayKey(), ids: [] }; },
+  check(){
+    if (!state.settings.notify) return;
+    const nm = nowMinutes(), f = this.fired();
+    state.schedule.forEach(s => {
+      if (toMin(s.t) !== nm || f.ids.includes(s.id)) return;
+      f.ids.push(s.id); LSX.set('fired', f);
+      beep();
+      if (state.settings.vibrate && navigator.vibrate) navigator.vibrate([200,100,200]);
+      toast(`⏰ ${s.ti}`);
+      notify(s.ti);
+    });
+  }
+};
+
+/* ==================== NOTIFICATION (نوار اعلان گوشی از طریق Service Worker) ==================== */
+let swReg = null;
+async function notify(body){
+  if (!('Notification' in window) || Notification.permission !== 'granted') return false;
+  try {
+    if (swReg && swReg.showNotification) await swReg.showNotification('دستیار بهار', { body, vibrate:[200,100,200], tag: 'pa-' + Date.now() });
+    else new Notification('دستیار بهار', { body });
+    return true;
+  } catch(e) { return false; }
+}
+
+/* ==================== ROUTER ==================== */
+const TITLES = { home:'خانه', calendar:'تقویم', schedule:'برنامه', exercise:'ورزش', more:'بیشتر', water:'آب', food:'غذا', grocery:'خرید', care:'پوست', meds:'دارو', car:'ماشین', reports:'گزارش', weight:'وزن', settings:'تنظیمات' };
+function switchView(name){
+  if (!$('#view-' + name)) return;
+  currentView = name;
+  if (name === 'settings') draft = null;
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $('#view-' + name).classList.add('active');
+  $$('#app-nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  $('#app-main').scrollTop = 0;
+  $('#page-title').textContent = TITLES[name] || 'دستیار بهار';
+  refreshActive();
+}
+const RENDER = { home:()=>renderHome(), calendar:()=>renderCalendar(), schedule:()=>renderSchedule(), exercise:()=>renderExercise(), water:()=>renderWater(), food:()=>renderFood(), grocery:()=>renderGrocery(), reports:()=>renderReports(), weight:()=>renderWeight(), meds:()=>renderMeds(), care:()=>renderCare(), car:()=>renderCar(), settings:()=>renderSettings() };
+function refreshActive(){ const f = RENDER[currentView]; if (f) f(); }
+
+function updateHeader(){
+  const n = new Date(); const j = g2j(n.getFullYear(), n.getMonth()+1, n.getDate());
+  const s = WD[(n.getDay()+1)%7] + ' — ' + jDateStr(j.jy, j.jm, j.jd);
+  $('#today-info').textContent = s;
+  $('#clock').textContent = faDigits(pad2(n.getHours()) + ':' + pad2(n.getMinutes()));
+}
+
+/* ==================== RENDERERS ==================== */
+function scheduleRow(s, log){
+  const done = !!(log.done && log.done[s.id]);
+  const past = !done && toMin(s.t) < nowMinutes();
+  return `<div class="list-item" style="padding:10px 0">
+    <div class="list-time" data-time="${esc(s.id)}" style="cursor:pointer;color:${past ? 'var(--danger)' : 'var(--primary)'}">${faDigits(s.t)} ✎</div>
+    <div class="list-body"><div class="list-title" style="${done ? 'text-decoration:line-through;opacity:.5' : ''}">${s.ic} ${esc(s.ti)}</div></div>
+    <div class="check-box ${done ? 'done' : ''}" data-sch="${esc(s.id)}">✓</div></div>`;
+}
+const schedTime = id => ((state.schedule.find(s => s.id === id)) || {}).t || '--:--';
+
+async function renderHome(){
+  const log = await getDayLog(todayKey());
+  const total = state.schedule.length;
+  const doneN = state.schedule.filter(s => log.done[s.id]).length;
+  const pct = total ? Math.round(doneN / total * 100) : 0;
+  $('#home-progress').style.width = pct + '%';
+  $('#home-progress-label').textContent = `پیشرفت امروز: ${faDigits(pct)}٪`;
+  const greetings = ['سلام بهارم 🌸 امروز چطوری؟','سلام بهار زیبا 🌷 روز خوبی داشته باشی.','سلام بهار جان ☀️ پر انرژی شروع کن!','سلام بهار عزیزم 🦋 امروز چه خبر؟','سلام بهار نازنینم 🌻 حالت خوبه؟','سلام بهار گلم 💐 امروز فوق‌العاده باشه برات.'];
+  const doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  $('#greet-text').textContent = greetings[doy % greetings.length];
+
+  const ch = await ensureTodayMeals();
+  const next = state.schedule.find(s => MEAL_IDS.includes(s.id) && !log.done[s.id]);
+  $('#home-next-meal').innerHTML = next
+    ? `<div class="row between"><div><b>${esc(next.ti)}</b><div class="soft" style="font-size:12px;margin-top:4px">${esc(mealText(next.id, ch))}</div></div><span class="pill success">${faDigits(next.t)}</span></div>
+       <button class="btn btn-sm btn-success btn-block mt" data-meal-done="${next.id}">✓ خوردم</button>`
+    : '<div class="soft center">✓ همه وعده‌ها انجام شد</div>';
+  $('#home-schedule-list').innerHTML = state.schedule.map(s => scheduleRow(s, log)).join('');
+}
+
+async function renderSchedule(){
+  const log = await getDayLog(todayKey()); const j = todayJ();
+  $('#schedule-date').textContent = WD[(new Date().getDay()+1)%7] + ' — ' + jDateStr(j.jy, j.jm, j.jd);
+  $('#schedule-list').innerHTML = state.schedule.map(s => scheduleRow(s, log)).join('');
+}
+
+async function renderCalendar(){
+  if (calY === undefined) { const j = todayJ(); calY = j.jy; calM = j.jm; }
+  $('#cal-title').innerHTML = `${JM[calM-1]} <span style="font-size:12px;color:#888">${faDigits(calY)}</span>`;
+  const first = jWeekday(calY, calM, 1), days = daysInJMonth(calY, calM);
+  const todos = await dAll('todos');
+  const todoKeys = new Set(todos.map(t => t.date));
+  const tj = todayJ();
+  let h = ''; for (let i = 0; i < first; i++) h += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const key = jalaliKey(calY, calM, d);
+    let cls = 'cal-day';
+    if (calY === tj.jy && calM === tj.jm && d === tj.jd) cls += ' today';
+    if (calSel === key) cls += ' selected';
+    if (todoKeys.has(key)) cls += ' has-todo';
+    h += `<div class="${cls}" data-cal="${key}">${faDigits(d)}</div>`;
+  }
+  $('#cal-grid').innerHTML = h;
+  if (calSel) renderDayDetail(calSel);
+  renderAllTodos(todos);
+}
+async function renderDayDetail(key){
+  const p = key.split('-').map(Number);
+  $('#cal-detail').innerHTML = `<div style="font-weight:700">${WD[jWeekday(p[0],p[1],p[2])]}</div><div class="soft mb">${jDateStr(p[0],p[1],p[2])}</div>`;
+  const todos = (await dAll('todos')).filter(t => t.date === key);
+  $('#cal-day-todos').innerHTML = todos.map(t => `
+    <div class="todo-item ${t.done ? 'done' : ''}">
+      <div class="check-box ${t.done ? 'done' : ''}" data-toggle="${esc(t.id)}">✓</div>
+      <div class="list-body"><div class="list-title">${esc(t.title)}</div><div class="list-meta">${faDigits(t.time || '')}</div></div>
+      <button style="background:none;border:none;font-size:16px" data-del="${esc(t.id)}">🗑️</button>
+    </div>`).join('') || '<div class="soft">کاری ثبت نشده</div>';
+  $('#cal-add-todo').classList.remove('hidden');
+}
+function renderAllTodos(todos){
+  const list = [...todos].sort((a,b) => (a.done?1:0) - (b.done?1:0) || (a.date > b.date ? 1 : -1));
+  $('#all-todos').innerHTML = list.map(t => `
+    <div class="todo-item ${t.done ? 'done' : ''}">
+      <div class="check-box ${t.done ? 'done' : ''}" data-toggle="${esc(t.id)}">✓</div>
+      <div class="list-body"><div class="list-title">${esc(t.title)}</div><div class="list-meta">📅 ${formatDateKey(t.date)} ${faDigits(t.time || '')}</div></div>
+      <button style="background:none;border:none;font-size:16px" data-edit="${esc(t.id)}">✏️</button>
+      <button style="background:none;border:none;font-size:16px" data-del="${esc(t.id)}">🗑️</button>
+    </div>`).join('') || '<div class="soft center">لیست خالی است</div>';
+}
+
+async function renderWater(){
+  const log = await getDayLog(todayKey());
+  const c = log.water || 0, g = state.settings.waterGoal, cup = state.settings.cupSize || 250;
+  $('#w-consumed').textContent = faDigits(c);
+  $('#w-goal').textContent = faDigits(g);
+  $('#w-remaining').textContent = faDigits(Math.max(0, g - c));
+  $('#w-progress').style.width = Math.min(100, Math.round(c / g * 100)) + '%';
+  const n = Math.max(1, Math.ceil(g / cup));
+  $('#water-cups').innerHTML = Array.from({length: n}, (_, i) => `<div class="water-cup ${c >= (i+1)*cup ? 'filled' : ''}" data-water="${i}">💧</div>`).join('');
+}
+
+async function renderFood(){
+  const ch = await ensureTodayMeals(); const log = await getDayLog(todayKey());
+  $('#food-list').innerHTML = MEALS.map(m => {
+    const done = !!log.done[m.id];
+    return `<div class="meal-card">
+      <div class="meal-header"><div class="meal-title">${itemIcon(m.id)} ${itemTitle(m.id)}</div><span class="pill">${faDigits(schedTime(m.id))}</span></div>
+      <div style="font-size:13px;margin-bottom:10px"><b>امروز:</b> ${esc(mealText(m.id, ch))}</div>
+      <div class="row">
+        <button class="btn btn-sm btn-outline" data-replace="${m.id}" style="flex:1" ${done ? 'disabled' : ''}>🔄 جایگزین</button>
+        <button class="btn btn-sm ${done ? 'btn-ghost' : 'btn-success'}" data-meal-done="${m.id}" style="flex:1">${done ? '✓ خورده شد' : '✓ خوردم'}</button>
+      </div></div>`;
+  }).join('') + '<div class="soft center" style="font-size:12px;padding:6px">غذاهای هر روز با هم و نسبت به روزهای قبل تکراری نیستن.</div>';
+
+  let hist = '';
+  for (const d of lastNDays(7).reverse()) {
+    const c = await dGet('mealChoices', d.key);
+    if (!c) continue;
+    const j = d.key.split('-').map(Number);
+    hist += `<div class="list-item" style="padding:8px 0;align-items:flex-start"><div class="list-time" style="min-width:70px;font-size:12px">${faDigits(j[2])} ${JM[j[1]-1].slice(0,4)}</div>
+      <div class="list-body" style="font-size:12px;line-height:1.7">
+        <div>🍚 ${esc(mealText('lunch', c))}</div><div>🍲 ${esc(mealText('dinner', c))}</div></div></div>`;
+  }
+  $('#food-history').innerHTML = hist || '<div class="soft">هنوز تاریخچه‌ای نیست.</div>';
+}
+
+async function groceryItems(){
+  let items = await dGet('grocery', 'list');
+  if (!items || !items.length) { items = clone(DEFAULT_GROCERY); await dPut('grocery', items, 'list'); }
+  return items;
+}
+async function renderGrocery(){
+  const items = await groceryItems();
+  $('#grocery-list').innerHTML = items.map(it => `
+    <div class="grocery-item" data-grocery="${esc(it.id)}">
+      <div class="check-box ${it.done ? 'done' : ''}">✓</div>
+      <div class="list-body"><div class="list-title" style="${it.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(it.name)}</div></div>
+    </div>`).join('');
+}
+
+async function renderCare(){
+  const d = new Date(), dow = (d.getDay()+1)%7, j = todayJ();
+  const log = await getDayLog(todayKey());
+  const ids = ['skin_am','skin_pm', ...CARE_ITEMS.filter(c => c.days.includes(dow)).map(c => c.id)];
+  $('#care-date').textContent = WD[dow] + ' ' + jDateStr(j.jy, j.jm, j.jd);
+  $('#care-today').innerHTML = ids.map(id => {
+    const s = state.schedule.find(x => x.id === id); if (!s) return '';
+    const done = !!log.done[id];
+    return `<div class="list-item">
+      <div style="font-size:20px">${s.ic}</div>
+      <div class="list-body">
+        <div class="list-title" style="${done ? 'text-decoration:line-through;opacity:.6' : ''}">${faDigits(s.t)} — ${esc(s.ti)}</div>
+        <div class="soft" style="font-size:11px;color:var(--primary-dark);margin-top:4px;line-height:1.6">${esc(CARE_STEPS[id] || '')}</div>
+      </div>
+      <div class="check-box ${done ? 'done' : ''}" data-care="${id}">✓</div>
+    </div>`;
+  }).join('') || '<div class="soft center">امروز کار خاصی نداری</div>';
+}
+
+async function renderMeds(){
+  const log = await getDayLog(todayKey());
+  $('#med-time-val').textContent = faDigits(schedTime('meds'));
+  const medDone = !!log.done.meds;
+  const b = $('#med-mark-taken');
+  b.textContent = medDone ? '↺ لغو ثبت' : '✓ مصرف کردم';
+  b.className = 'btn btn-block ' + (medDone ? 'btn-ghost' : 'btn-success');
+  const supps = await dAll('supps');
+  $('#supp-list').innerHTML = supps.map(s => {
+    const d = !!log.done['supp_' + s.id];
+    return `<div class="row between mt" style="background:${d ? '#d1fae5' : '#f9f9f9'};padding:10px;border-radius:10px">
+      <span style="${d ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(s.name)} - ${faDigits(s.time)}</span>
+      <div class="row" style="gap:6px">
+        <button class="btn btn-sm ${d ? 'btn-success' : 'btn-ghost'}" data-supp="${esc(s.id)}">✓</button>
+        <button class="btn btn-sm btn-danger" data-delsupp="${esc(s.id)}">🗑️</button>
+      </div></div>`;
+  }).join('') || '<div class="soft mt">مکملی ثبت نشده</div>';
+}
+
+async function renderWeight(){
+  const ws = ((await dGet('weights','all')) || []).slice().sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const cur = ws.length ? ws[ws.length-1].w : state.settings.startWeight;
+  const rem = Math.round((state.settings.targetWeight - cur) * 10) / 10;
+  $('#target-weight-display').textContent = faDigits(state.settings.targetWeight) + ' kg';
+  $('#current-weight-display').textContent = faDigits(cur) + ' kg';
+  $('#remaining-weight-display').textContent = faDigits(Math.abs(rem)) + ' kg';
+  const last7 = ws.slice(-7);
+  const chart = $('#weight-chart');
+  if (last7.length) {
+    const maxW = Math.max(...last7.map(w => w.w)) + 2;
+    chart.innerHTML = last7.map(w => {
+      const p = w.date.split('-');
+      return `<div class="chart-bar" style="height:${(w.w / maxW) * 100}%"><div class="val">${faDigits(w.w)}</div><div class="date">${faDigits(p[2])} ${JM[p[1]-1].slice(0,3)}</div></div>`;
+    }).join('');
+  } else {
+    chart.innerHTML = '<div class="soft center" style="width:100%">هنوز وزنی ثبت نشده</div>';
+  }
+}
+
+async function renderCar(){
+  $('#car-odo-input').value = state.carOdo || '';
+  const items = await dAll('carItems');
+  const tk = todayKey().split('-').map(Number), today = j2d(tk[0], tk[1], tk[2]);
+  const alerts = [];
+  $('#car-list').innerHTML = items.map(it => {
+    let st = { state:'ok', label:'سالم' };
+    const dn = computeNextDate(it);
+    if (dn) {
+      const p = dn.split('-').map(Number), days = j2d(p[0], p[1], p[2]) - today;
+      if (days < 0) st = { state:'overdue', label:'تاریخ گذشته' };
+      else if (days <= 14) st = { state:'soon', label:`${faDigits(days)} روز مانده` };
+    }
+    const kn = computeNextKm(it);
+    let kmStr = 'کیلومتر تنظیم نشده';
+    if (kn) {
+      const rem = kn - state.carOdo;
+      kmStr = `کارکرد بعدی: ${faDigits(kn)} km (${faDigits(rem)} km مانده)`;
+      if (state.carOdo > 0) {
+        if (rem < 0) st = { state:'overdue', label:'کیلومتر گذشته' };
+        else if (rem <= 500 && st.state !== 'overdue') st = { state:'soon', label:'نزدیک کیلومتر' };
+      }
+    }
+    if (st.state !== 'ok') alerts.push({ it, st });
+    return `<div class="car-card ${st.state}">
+      <div class="car-header"><div class="car-name">${esc(it.icon)} ${esc(it.name)}</div><span class="pill ${st.state === 'overdue' ? 'danger' : st.state === 'soon' ? 'warning' : 'success'}">${st.label}</span></div>
+      <div class="soft" style="font-size:12px;line-height:1.9">
+        <div>📅 تاریخ بعدی: ${formatDateKey(dn) || '—'}</div>
+        <div>🚗 ${kmStr}</div>
+        ${it.desc ? `<div>📝 ${esc(it.desc)}</div>` : ''}
+      </div>
+      <div class="row mt" style="flex-wrap:wrap">
+        <button class="btn btn-sm btn-outline" data-caredit="${esc(it.id)}">✏️ ویرایش</button>
+        <button class="btn btn-sm btn-success" data-cardone="${esc(it.id)}">✓ انجام شد</button>
+        <button class="btn btn-sm btn-danger" data-cardel="${esc(it.id)}">🗑️</button>
+      </div></div>`;
+  }).join('') || '<div class="soft center">آیتمی ثبت نشده</div>';
+  $('#car-alerts').innerHTML = alerts.length
+    ? alerts.map(x => `<div class="row between mt" style="padding:8px;background:#fdf2f2;border-radius:8px"><span>${esc(x.it.icon)} ${esc(x.it.name)}</span><span class="pill ${x.st.state === 'overdue' ? 'danger' : 'warning'}">${x.st.label}</span></div>`).join('')
+    : '<div class="soft center">✓ هشداری نیست</div>';
+}
+function computeNextDate(item){
+  if (!item.lastDate || !item.intervalMonths) return null;
+  const p = item.lastDate.split('-').map(Number);
+  const total = p[0]*12 + (p[1]-1) + item.intervalMonths;
+  const ny = Math.floor(total/12), nm = (total % 12) + 1, nd = Math.min(p[2], daysInJMonth(ny, nm));
+  return jalaliKey(ny, nm, nd);
+}
+function computeNextKm(item){
+  if (!item.lastMileage || !item.intervalKm) return null;
+  return parseInt(item.lastMileage) + parseInt(item.intervalKm);
+}
+
+/* ==================== REPORTS ==================== */
+const REP_TITLE = { day:'امروز', week:'۷ روز اخیر', month:'۳۰ روز اخیر' };
+function delayOf(schedT, doneAt){
+  let df = toMin(doneAt) - toMin(schedT);
+  if (df > 720) df -= 1440; if (df < -720) df += 1440;
+  return df;
+}
+function statusOf(it, dn, at){
+  if (dn[it.id]) {
+    if (!at[it.id]) return { cls:'success', txt:'انجام شد' };
+    const df = delayOf(it.t, at[it.id]);
+    return df <= 15 ? { cls:'success', txt:'به‌موقع' } : { cls:'warning', txt:`دیرکرد ${faDigits(df)} دقیقه` };
+  }
+  return toMin(it.t) < nowMinutes() ? { cls:'danger', txt:'انجام نشد' } : { cls:'info', txt:'در انتظار' };
+}
+
+async function computeReport(period){
+  const n = period === 'day' ? 1 : period === 'week' ? 7 : 30;
+  const days = lastNDays(n);
+  const logs = Object.fromEntries((await dAll('logs')).map(l => [l.key, l]));
+  const weights = (await dGet('weights','all')) || [];
+  const goal = state.settings.waterGoal;
+  const c = { logged:0, tot:0, done:0, onTime:0, late:0, delaySum:0, delayN:0, water:0, waterHit:0, mealDone:0, medsDone:0, exDone:0 };
+  const lateBy = {}, daily = [];
+  for (const d of days) {
+    const l = logs[d.key];
+    if (!l) { daily.push({ label: d.label, pct: 0 }); continue; }
+    c.logged++;
+    const dn = l.done || {}, at = l.doneAt || {};
+    let dT = 0, dD = 0;
+    scheduleFor(d.date).forEach(it => {
+      dT++; c.tot++;
+      if (dn[it.id]) {
+        dD++; c.done++;
+        if (at[it.id]) {
+          const df = delayOf(it.t, at[it.id]);
+          c.delaySum += df; c.delayN++;
+          if (df <= 15) c.onTime++; else { c.late++; lateBy[it.ti] = (lateBy[it.ti] || 0) + 1; }
+        }
+      }
+    });
+    daily.push({ label: d.label, pct: dT ? Math.round(dD / dT * 100) : 0 });
+    MEALS.forEach(m => { if (dn[m.id]) c.mealDone++; });
+    if (dn.meds) c.medsDone++;
+    if (dn.exercise) c.exDone++;
+    c.water += l.water || 0;
+    if ((l.water || 0) >= goal) c.waterHit++;
+  }
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+  const L = c.logged;
+  const r = {
+    period, days: n, logged: L,
+    schedulePct: pct(c.done, c.tot),
+    onTimePct: pct(c.onTime, c.onTime + c.late),
+    avgDelay: c.delayN ? Math.round(c.delaySum / c.delayN) : null,
+    waterAvg: L ? Math.round(c.water / L) : null,
+    mealPct: pct(c.mealDone, L * MEALS.length),
+    medsPct: pct(c.medsDone, L),
+    exCount: c.exDone,
+    exGoal: period === 'day' ? null : Math.max(1, Math.round(state.settings.exerciseDaysGoal * n / 7)),
+    daily, lateBy, items: []
+  };
+  const keys = new Set(days.map(d => d.key));
+  const wIn = weights.filter(w => keys.has(w.date)).sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  r.weightEnd = wIn.length ? wIn[wIn.length-1].w : null;
+  r.weightChange = wIn.length > 1 ? Math.round((wIn[wIn.length-1].w - wIn[0].w) * 10) / 10 : null;
+  if (period === 'day') {
+    const l = logs[todayKey()] || { done:{}, doneAt:{} };
+    r.items = state.schedule.map(it => ({ ...it, st: statusOf(it, l.done || {}, l.doneAt || {}) }));
+  }
+  r.insights = buildInsights(r);
+  return r;
+}
+
+function buildInsights(r){
+  const g = state.settings, out = [];
+  if (!r.logged) { out.push(['info', 'هنوز داده‌ای برای این بازه ثبت نشده. از امروز شروع کن!']); return out; }
+  if (r.onTimePct != null) {
+    if (r.onTimePct < 60) out.push(['warn', `فقط ${faDigits(r.onTimePct)}٪ کارها به‌موقع انجام شده. اگه ساعت‌ها سفت‌اند، در تنظیمات بازترشون کن.`]);
+    else if (r.onTimePct >= 80) out.push(['good', 'بیشتر کارها سر وقت انجام شده. عالیه!']);
+  }
+  const top = Object.entries(r.lateBy).sort((a,b) => b[1] - a[1])[0];
+  if (top) out.push(['warn', `بیشترین دیرکرد مربوط به «${esc(top[0])}» بوده (${faDigits(top[1])} بار).`]);
+  if (r.waterAvg != null && r.waterAvg < g.waterGoal * 0.8) out.push(['warn', `میانگین آب ${faDigits(r.waterAvg)} میلی‌لیتر است؛ هدفت ${faDigits(g.waterGoal)} میلی‌لیتر.`]);
+  if (r.mealPct != null && r.mealPct < 70) out.push(['warn', 'بعضی وعده‌ها ثبت نشدن. هشدارها را روشن نگه دار.']);
+  if (r.medsPct != null && r.medsPct < 80) out.push(['warn', 'داروی روزانه کامل ثبت نشده. مهمه که سر وقت باشه.']);
+  if (r.period !== 'day' && r.exCount < r.exGoal) out.push(['info', `${faDigits(r.exCount)} روز ورزش از هدف ${faDigits(r.exGoal)} روز.`]);
+  if (r.weightEnd != null) {
+    const rem = Math.round((g.targetWeight - r.weightEnd) * 10) / 10;
+    if (rem === 0) out.push(['good', 'به وزن هدف رسیدی!']);
+    else out.push(['info', `وزن فعلی ${faDigits(r.weightEnd)} کیلو؛ تا هدف ${faDigits(Math.abs(rem))} کیلو ${rem > 0 ? 'افزایش' : 'کاهش'} مانده.`]);
+    if (r.weightChange != null && r.weightChange !== 0) {
+      const towards = g.targetWeight > g.startWeight ? r.weightChange > 0 : r.weightChange < 0;
+      out.push([towards ? 'good' : 'warn', towards ? 'روند وزن به سمت هدفه.' : 'روند وزن با هدفت هم‌جهت نیست.']);
+    }
+  }
+  return out;
+}
+
+async function renderReports(){
+  const tabs = [['day','امروز'],['week','هفته'],['month','ماه']];
+  $('#rep-tabs').innerHTML = tabs.map(([k,l]) => `<button class="tab ${k === repPeriod ? 'active' : ''}" data-rep="${k}">${l}</button>`).join('');
+  const r = await computeReport(repPeriod);
+  const P = v => v == null ? '—' : faDigits(v) + '٪';
+  const sg = v => (v > 0 ? '+' : '') + faDigits(v);
+  const stat = (v, l) => `<div class="stat"><div class="n">${v}</div><div class="l">${l}</div></div>`;
+  let h = `<div class="soft mb">${REP_TITLE[r.period]} · ${faDigits(r.logged)} روز ثبت‌شده از ${faDigits(r.days)} روز</div>`;
+  h += `<div class="stat-grid">
+    ${stat(P(r.schedulePct), 'انجام برنامه')}
+    ${stat(P(r.onTimePct), 'به‌موقع')}
+    ${stat(r.avgDelay == null ? '—' : sg(r.avgDelay) + ' دقیقه', 'میانگین تأخیر')}
+    ${stat(r.waterAvg == null ? '—' : faDigits(r.waterAvg) + ' ml', 'میانگین آب')}
+    ${stat(P(r.mealPct), 'وعده‌ها')}
+    ${stat(P(r.medsPct), 'دارو')}
+    ${stat(r.period === 'day' ? (r.exCount ? 'انجام شد' : 'انجام نشد') : faDigits(r.exCount) + ' / ' + faDigits(r.exGoal), 'ورزش')}
+    ${stat(r.weightChange == null ? '—' : sg(r.weightChange.toFixed(1)) + ' kg', 'تغییر وزن')}
+  </div>`;
+  if (r.period !== 'day') {
+    h += `<div class="soft" style="font-size:12px;margin-top:6px">درصد انجام برنامه هر روز</div>
+      <div class="chart-container" style="margin-bottom:26px;${r.period === 'month' ? 'gap:3px' : ''}">
+        ${r.daily.map(d => `<div class="chart-bar" style="height:${Math.max(d.pct, 4)}%;${d.pct >= 80 ? 'background:#a7f3d0' : ''}">${r.period === 'week' ? `<div class="val">${faDigits(d.pct)}</div><div class="date">${d.label}</div>` : ''}</div>`).join('')}
+      </div>`;
+  }
+  h += r.insights.map(([t, x]) => `<div class="insight ${t}">${x}</div>`).join('');
+  if (r.period === 'day') {
+    h += '<div class="sec">جزئیات امروز</div>' + r.items.map(it => `
+      <div class="list-item" style="padding:8px 0">
+        <div class="list-time">${faDigits(it.t)}</div>
+        <div class="list-body"><div class="list-title">${it.ic} ${esc(it.ti)}</div></div>
+        <span class="pill ${it.st.cls}">${it.st.txt}</span></div>`).join('');
+  }
+  $('#rep-body').innerHTML = h;
+}
+
+/* ==================== SETTINGS ==================== */
+function renderSettings(){
+  if (!draft) draft = mergeSettings(state.settings);
+  const wk = toMin(draft.wakeTime);
+  const off = id => draft.offsets[id] ?? DEFAULT_OFFSETS[id];
+  const tBtn = (attr, t) => `<div class="fake-input" data-spick="${attr}" style="width:120px;padding:8px 12px"><span>${faDigits(t)}</span><span class="arrow">▼</span></div>`;
+  const numIn = (k, v, unit) => `<div class="row" style="gap:6px"><input class="num-in" type="number" inputmode="decimal" data-k="${k}" value="${v}"><span class="soft">${unit}</span></div>`;
+  const notifTxt = !('Notification' in window) ? 'پشتیبانی نمی‌شود' : (Notification.permission === 'granted' ? 'فعال ✓' : 'فعال کن');
+  const sleepHours = ((1440 - off('sleep')) / 60).toFixed(1).replace(/\.0$/, '');
+
+  $('#settings-body').innerHTML = `
+    <div class="card">
+      <div class="card-title"><span class="icon">⏰</span>زمان‌بندی روز</div>
+      <div class="set-row"><div><b>ساعت بیدار شدن</b><div class="soft" style="font-size:11px">همه‌ی زمان‌ها نسبت به این ساعت حساب می‌شن</div></div>${tBtn('wake', draft.wakeTime)}</div>
+      <div class="sec">موارد روزانه</div>
+      ${ITEMS.map(it => `<div class="set-row"><span>${it.ic} ${esc(it.ti)}</span>${tBtn('off:' + it.id, fromMin(wk + off(it.id)))}</div>`).join('')}
+      <div class="sec">مراقبت مو (روزهای خاص)</div>
+      ${CARE_ITEMS.map(c => `<div class="set-row"><span>${c.ic} ${esc(c.ti)}<div class="soft" style="font-size:11px">${c.label}</div></span>${tBtn('off:' + c.id, fromMin(wk + off(c.id)))}</div>`).join('')}
+      <div class="soft" style="font-size:11px;margin-top:10px">هر ساعتی که اینجا عوض کنی، نسبت به بیدار شدن ثبت می‌شه. با تغییر ساعت بیدار شدن، همه‌ی موارد با همان فاصله جابه‌جا می‌شن.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">💧</span>آب و وزن</div>
+      <div class="set-row"><span>هدف آب روزانه</span>${numIn('waterGoal', draft.waterGoal, 'ml')}</div>
+      <div class="set-row"><span>اندازه هر لیوان</span>${numIn('cupSize', draft.cupSize, 'ml')}</div>
+      <div class="set-row"><span>وزن شروع</span>${numIn('startWeight', draft.startWeight, 'kg')}</div>
+      <div class="set-row"><span>وزن هدف</span>${numIn('targetWeight', draft.targetWeight, 'kg')}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔥</span>سلامت و ورزش</div>
+      <div class="set-row"><span>هدف کالری روزانه</span>${numIn('calorieGoal', draft.calorieGoal, 'kcal')}</div>
+      <div class="set-row"><span>هدف ورزش در هفته</span>${numIn('exerciseDaysGoal', draft.exerciseDaysGoal, 'روز')}</div>
+      <div class="set-row"><span>مدت خواب شبانه (محاسبه‌شده)</span><span class="soft">${faDigits(sleepHours)} ساعت</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="icon">🔔</span>اعلان‌ها</div>
+      <div class="set-row"><span>هشدار برنامه‌ها</span><input type="checkbox" data-kb="notify" ${draft.notify ? 'checked' : ''}></div>
+      <div class="set-row"><span>لرزش</span><input type="checkbox" data-kb="vibrate" ${draft.vibrate ? 'checked' : ''}></div>
+      <div class="set-row"><span>اعلان در پس‌زمینه</span><button class="btn btn-sm btn-outline" id="notif-perm" ${'Notification' in window ? '' : 'disabled'}>${notifTxt}</button></div>
+      <div class="set-row"><span>تست اعلان گوشی</span><button class="btn btn-sm btn-ghost" id="notif-test">ارسال تست</button></div>
+      <div class="soft" style="font-size:11px;margin-top:8px">اعلان‌ها وقتی برنامه باز یا در پس‌زمینه‌ی گوشی زنده است می‌رسن. اگه برنامه کامل بسته شده باشه، مرورگر نمی‌تونه در زمان دقیق اعلان بفرسته.</div>
+    </div>
+
+    <div class="row mt" style="gap:10px">
+      <button class="btn btn-block" id="settings-save">💾 ذخیره تنظیمات</button>
+    </div>
+    <button class="btn btn-danger btn-block btn-sm mt" id="settings-reset">↺ بازنشانی به پیش‌فرض</button>
+    <div style="height:10px"></div>`;
+}
+
+/* ==================== تغییر ساعت از صفحه‌ی اصلی ==================== */
+async function pickScheduleTime(id){
+  const s = state.schedule.find(x => x.id === id);
+  if (!s) return;
+  showTimePicker('ساعت: ' + s.ti, s.t, async t => {
+    const st = state.settings;
+    if (id === 'wake') {
+      st.wakeTime = t; // همه‌ی موارد دیگه با همون فاصله جابه‌جا میشن
+    } else if (id.startsWith('todo_')) {
+      const td = await dGet('todos', id.slice(5));
+      if (td) { td.time = t; await dPut('todos', td); }
+    } else if (id.startsWith('supp_')) {
+      const sp = await dGet('supps', id.slice(5));
+      if (sp) { sp.time = t; await dPut('supps', sp); }
+    } else {
+      st.offsets[id] = normOff(toMin(t) - toMin(st.wakeTime));
+    }
+    await saveSettings();
+    await rebuildSchedule();
+    refreshActive();
+    toast('✓ ساعت ذخیره شد');
+  });
+}
+
+/* ==================== SETTINGS COMMIT (ذخیره‌ی خودکار) ==================== */
+async function commitSettings(){
+  if (!draft) return;
+  state.settings = clone(draft);
+  await saveSettings();
+  await rebuildSchedule();
+  draft = null;
+  renderSettings();
+  toast('✓ ذخیره شد');
+}
+
+/* ==================== CAR / TODO / SUPP / ITEM FORMS ==================== */
+function openTodoModal(todo){
+  const t = todo || { title:'', date: calSel || todayKey(), time:'12:00' };
+  $('#form-title').textContent = t.id ? 'ویرایش کار' : 'کار جدید';
+  $('#form-body').innerHTML = `
+    <label>عنوان</label><input type="text" id="tm-title" value="${esc(t.title)}" placeholder="مثلا خرید نان">
+    <label>تاریخ</label>
+    <div class="fake-input" id="tm-date-btn"><span id="tm-date-val">${formatDateKey(t.date)}</span><span class="arrow">▼</span></div>
+    <label>ساعت (برای یادآوری)</label>
+    <div class="fake-input" id="tm-time-btn"><span id="tm-time-val">${faDigits(t.time || '12:00')}</span><span class="arrow">▼</span></div>
+    <button class="btn btn-block mt" id="tm-save">ذخیره</button>`;
+  $('#form-modal').classList.add('show');
+  let date = t.date, time = t.time || '12:00';
+  $('#tm-date-btn').onclick = () => showJalaliDatePicker('انتخاب تاریخ', date, (k, l) => { date = k; $('#tm-date-val').textContent = l; });
+  $('#tm-time-btn').onclick = () => showTimePicker('انتخاب ساعت', time, tm => { time = tm; $('#tm-time-val').textContent = faDigits(tm); });
+  $('#tm-save').onclick = async () => {
+    const title = $('#tm-title').value.trim();
+    if (!title) return toast('عنوان را وارد کنید');
+    await dPut('todos', { id: t.id || Date.now().toString(), title, date, time, done: t.done || false });
+    closeForm(); toast('✓ ذخیره شد'); await rebuildSchedule(); refreshActive();
+  };
+}
+
+function openSuppModal(){
+  $('#form-title').textContent = 'مکمل جدید';
+  $('#form-body').innerHTML = `
+    <label>نام مکمل</label><input type="text" id="sm-name">
+    <label>ساعت</label>
+    <div class="fake-input" id="sm-time-btn"><span id="sm-time-val">۰۸:۰۰</span><span class="arrow">▼</span></div>
+    <button class="btn btn-block mt" id="sm-save">ذخیره</button>`;
+  $('#form-modal').classList.add('show');
+  let tm = '08:00';
+  $('#sm-time-btn').onclick = () => showTimePicker('ساعت مکمل', tm, t => { tm = t; $('#sm-time-val').textContent = faDigits(t); });
+  $('#sm-save').onclick = async () => {
+    const n = $('#sm-name').value.trim();
+    if (!n) return toast('نام را وارد کنید');
+    await dPut('supps', { id: Date.now().toString(), name: n, time: tm });
+    closeForm(); await rebuildSchedule(); toast('✓ ذخیره شد'); refreshActive();
+  };
+}
+
+function openCarItemModal(item){
+  const it = item || { id:'', name:'', icon:'🔧', lastDate: todayKey(), intervalMonths:6, lastMileage:'', intervalKm:'', desc:'' };
+  $('#form-title').textContent = it.id ? 'ویرایش سرویس' : 'سرویس جدید';
+  $('#form-body').innerHTML = `
+    <label>نام سرویس</label><input type="text" id="cm-name" value="${esc(it.name)}" placeholder="مثلا روغن موتور">
+    <div class="grid-2">
+      <div><label>آیکون</label><input type="text" id="cm-icon" value="${esc(it.icon)}"></div>
+      <div><label>هر چند ماه؟</label><input type="number" id="cm-months" value="${it.intervalMonths || ''}"></div>
+    </div>
+    <div class="grid-2">
+      <div><label>کارکرد آخرین تعویض (km)</label><input type="number" id="cm-lastmileage" value="${esc(it.lastMileage || '')}"></div>
+      <div><label>هر چند کیلومتر؟</label><input type="number" id="cm-intervalkm" value="${esc(it.intervalKm || '')}"></div>
+    </div>
+    <label>تاریخ آخرین تعویض</label>
+    <div class="fake-input" id="cm-date-btn"><span id="cm-date-val">${formatDateKey(it.lastDate)}</span><span class="arrow">▼</span></div>
+    <label>توضیحات</label><textarea id="cm-desc" rows="2">${esc(it.desc || '')}</textarea>
+    <button class="btn btn-block mt" id="cm-save">ذخیره</button>`;
+  $('#form-modal').classList.add('show');
+  let date = it.lastDate;
+  $('#cm-date-btn').onclick = () => showJalaliDatePicker('تاریخ تعویض', date, (k, l) => { date = k; $('#cm-date-val').textContent = l; });
+  $('#cm-save').onclick = async () => {
+    const name = $('#cm-name').value.trim();
+    if (!name) return toast('نام را وارد کنید');
+    await dPut('carItems', {
+      id: it.id || Date.now().toString(), name,
+      icon: $('#cm-icon').value || '🔧', lastDate: date,
+      intervalMonths: parseInt($('#cm-months').value) || 6,
+      lastMileage: $('#cm-lastmileage').value, intervalKm: $('#cm-intervalkm').value,
+      desc: $('#cm-desc').value
+    });
+    closeForm(); toast('✓ ذخیره شد'); renderCar();
+  };
+}
+
+async function pickStateOffset(id, title){
+  const wk = toMin(state.settings.wakeTime);
+  const cur = fromMin(wk + offOf(id));
+  showTimePicker(title, cur, async t => {
+    state.settings.offsets[id] = normOff(toMin(t) - wk);
+    await saveSettings(); await rebuildSchedule(); refreshActive(); toast('✓ ساعت به‌روز شد');
+  });
+}
+
+async function saveWeight(){
+  const w = parseFloat($('#w-input').value);
+  if (!w) return toast('وزن را وارد کنید');
+  const key = wDateKey || todayKey();
+  let ws = (await dGet('weights','all')) || [];
+  ws = ws.filter(x => x.date !== key); ws.push({ w, date: key });
+  await dPut('weights', ws, 'all');
+  $('#w-input').value = ''; wDateKey = null; $('#w-date-val').textContent = 'تاریخ امروز';
+  toast('✓ ثبت شد'); renderWeight();
+}
+
+/* ==================== EVENTS ==================== */
+const hitOf = el => sel => el.closest(sel);
+document.addEventListener('click', async e => {
+  const el = e.target, hit = hitOf(el);
+  let x;
+  if ((x = hit('#app-nav button'))) return switchView(x.dataset.view);
+  if ((x = hit('[data-quick]'))) return switchView(x.dataset.quick);
+  if ((x = hit('[data-open]'))) return switchView(x.dataset.open);
+  if ((x = hit('[data-time]'))) return pickScheduleTime(x.dataset.time);
+  if ((x = hit('[data-sch]'))) { await toggleDone(x.dataset.sch); return refreshActive(); }
+  if ((x = hit('[data-meal-done]'))) { await setDone(x.dataset.mealDone, true); toast('✓ ثبت شد'); return refreshActive(); }
+  if ((x = hit('[data-replace]'))) { await replaceMeal(x.dataset.replace); return renderFood(); }
+  if ((x = hit('[data-water]'))) { await tapWater(+x.dataset.water); return renderWater(); }
+  if ((x = hit('[data-care]'))) { await toggleDone(x.dataset.care); return renderCare(); }
+  if ((x = hit('[data-grocery]'))) {
+    const items = await groceryItems(); const it = items.find(v => v.id === x.dataset.grocery);
+    if (it) { it.done = !it.done; await dPut('grocery', items, 'list'); }
+    return renderGrocery();
+  }
+  if ((x = hit('[data-cal]'))) { calSel = x.dataset.cal; return renderCalendar(); }
+  if ((x = hit('[data-toggle]'))) {
+    const td = await dGet('todos', x.dataset.toggle);
+    if (td) { td.done = !td.done; await dPut('todos', td); }
+    await rebuildSchedule(); return refreshActive();
+  }
+  if ((x = hit('[data-del]'))) { await dDel('todos', x.dataset.del); await rebuildSchedule(); return refreshActive(); }
+  if ((x = hit('[data-edit]'))) { const td = await dGet('todos', x.dataset.edit); if (td) openTodoModal(td); return; }
+  if ((x = hit('[data-ex]'))) return openExercise(EXERCISES[+x.dataset.ex]);
+  if ((x = hit('[data-rep]'))) { repPeriod = x.dataset.rep; return renderReports(); }
+  if ((x = hit('[data-pick]'))) return pickStateOffset(x.dataset.pick.slice(4), 'ساعت دارو');
+  if ((x = hit('[data-supp]'))) { await toggleDone('supp_' + x.dataset.supp); return renderMeds(); }
+  if ((x = hit('[data-delsupp]'))) { await dDel('supps', x.dataset.delsupp); await rebuildSchedule(); return renderMeds(); }
+  if ((x = hit('[data-caredit]'))) { const it = await dGet('carItems', x.dataset.caredit); if (it) openCarItemModal(it); return; }
+  if ((x = hit('[data-cardel]'))) { await dDel('carItems', x.dataset.cardel); return renderCar(); }
+  if ((x = hit('[data-cardone]'))) {
+    const it = await dGet('carItems', x.dataset.cardone);
+    if (it) { it.lastDate = todayKey(); if (state.carOdo) it.lastMileage = state.carOdo; await dPut('carItems', it); toast('✓ انجام شد'); }
+    return renderCar();
+  }
+
+  if (hit('#add-todo-btn') || hit('#cal-add-todo')) return openTodoModal(null);
+  if (hit('#add-supp-btn')) return openSuppModal();
+  if (hit('#med-mark-taken')) { await toggleDone('meds'); return renderMeds(); }
+  if (hit('#w-date-btn')) return showJalaliDatePicker('تاریخ وزن', wDateKey || todayKey(), (k, l) => { wDateKey = k; $('#w-date-val').textContent = l; });
+  if (hit('#w-save')) return saveWeight();
+  if (hit('#edit-target-btn')) return switchView('settings');
+  if (hit('#save-odo-btn')) { state.carOdo = parseInt($('#car-odo-input').value) || 0; await dPut('settings', state.carOdo, 'odo'); toast('✓ کارکرد ثبت شد'); return renderCar(); }
+  if (hit('#add-car-item-btn')) return openCarItemModal(null);
+  if (hit('#reset-grocery')) { await dPut('grocery', clone(DEFAULT_GROCERY), 'list'); toast('✓ لیست جدید آماده شد'); return renderGrocery(); }
+  if (hit('#water-reset')) { await setWater(0); return renderWater(); }
+});
+
+// تنظیمات: تغییرات در پیش‌نویس (draft) جمع می‌شه تا با «ذخیره» نوشته بشه
+const settingsView = $('#view-settings');
+settingsView.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.k) { const v = parseFloat(el.value); if (!isNaN(v)) draft[el.dataset.k] = v; }
+  if (el.dataset.kb) draft[el.dataset.kb] = el.checked;
+  if (el.dataset.k || el.dataset.kb) await commitSettings();
+});
+settingsView.addEventListener('click', async e => {
+  const el = e.target, hit = hitOf(el);
+  let x;
+  if ((x = hit('[data-spick]'))) {
+    const attr = x.dataset.spick;
+    if (attr === 'wake') return showTimePicker('ساعت بیدار شدن', draft.wakeTime, t => { draft.wakeTime = t; commitSettings(); });
+    const id = attr.slice(4), wk = toMin(draft.wakeTime);
+    const cur = fromMin(wk + (draft.offsets[id] ?? DEFAULT_OFFSETS[id]));
+    return showTimePicker('ساعت', cur, t => { draft.offsets[id] = normOff(toMin(t) - wk); commitSettings(); });
+  }
+  if (hit('#settings-save')) {
+    state.settings = clone(draft);
+    await saveSettings(); await rebuildSchedule();
+    draft = null; toast('✓ تنظیمات ذخیره شد'); return renderSettings();
+  }
+  if (hit('#settings-reset')) {
+    const btn = hit('#settings-reset');
+    if (!resetArmed) { resetArmed = true; btn.textContent = '⚠️ مطمئنی؟ دوباره بزن'; setTimeout(() => { resetArmed = false; if (btn.isConnected) btn.textContent = '↺ بازنشانی به پیش‌فرض'; }, 4000); return; }
+    resetArmed = false;
+    state.settings = clone(DEFAULTS); draft = null;
+    await saveSettings(); await rebuildSchedule();
+    toast('↺ به پیش‌فرض برگشت'); return renderSettings();
+  }
+  if (hit('#notif-test')) {
+    const ok = await notify('✓ اعلان‌ها روی گوشی فعاله');
+    return toast(ok ? 'اعلان فرستاده شد' : 'اعلان فعال نیست؛ دکمه‌ی اعلان پس‌زمینه را بزن');
+  }
+  if (hit('#notif-perm')) {
+    if (!('Notification' in window)) return toast('مرورگر پشتیبانی نمی‌کنه');
+    const p = await Notification.requestPermission();
+    draft.browserNotify = p === 'granted';
+    await commitSettings();
+    return toast(draft.browserNotify ? '✓ اعلان پس‌زمینه فعال شد' : 'اجازه‌ی اعلان داده نشد');
+  }
+});
+
+$('#cal-prev').onclick = () => { calM--; if (calM < 1) { calM = 12; calY--; } renderCalendar(); };
+$('#cal-next').onclick = () => { calM++; if (calM > 12) { calM = 1; calY++; } renderCalendar(); };
+
+/* ==================== BOOT ==================== */
+let _lastTick = '';
+function tick(){
+  updateHeader();
+  if (state.dateKey !== todayKey()) {
+    rebuildSchedule().then(() => ensureTodayMeals()).then(refreshActive);
+  }
+}
+async function boot(){
+  await openDB();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => { swReg = r; }).catch(() => {});
+  state.settings = mergeSettings(await dGet('settings', 'main'));
+  state.carOdo = (await dGet('settings', 'odo')) || 0;
+  await rebuildSchedule();
+  await ensureTodayMeals();
+  updateHeader();
+  setInterval(tick, 20000);
+  setInterval(() => Notifier.check(), 20000);
+  Notifier.check();
+  switchView('home');
+}
+boot();
+</script>
+</body>
+</html>

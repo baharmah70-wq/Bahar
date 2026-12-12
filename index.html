@@ -229,6 +229,7 @@ label{font-size:13px;font-weight:600;color:var(--text-soft);display:block;margin
     <div class="card">
       <div class="card-title"><span class="icon">📋</span>برنامه روزانه</div>
       <div class="soft mb" id="schedule-date">—</div>
+      <div id="work-status" class="mb"></div>
       <div id="schedule-list"></div>
     </div>
   </section>
@@ -293,6 +294,7 @@ label{font-size:13px;font-weight:600;color:var(--text-soft);display:block;margin
       </div>
       <div class="soft mb">مواد لازم برای پخت وعده‌های این هفته</div>
       <div id="grocery-list"></div>
+      <div class="row mt"><input type="text" id="g-new" placeholder="مورد دلخواه..."><button class="btn btn-sm" id="g-add" style="flex-shrink:0">➕</button></div>
     </div>
   </section>
 
@@ -545,23 +547,25 @@ const DEFAULTS = {
   startWeight:48, targetWeight:55,
   calorieGoal:1600,
   exerciseDaysGoal:3,
-  notify:true, vibrate:true, browserNotify:false
+  notify:true, vibrate:true, browserNotify:false,
+  work:{ anchorG:'', friStart:'09:00', friEnd:'18:00', thuStart:'14:00', thuEnd:'21:00', ov:{} }
 };
 function mergeSettings(s){
   const r = clone(DEFAULTS);
   if (s) Object.keys(s).forEach(k => { if (k === 'offsets') Object.assign(r.offsets, s.offsets); else r[k] = s[k]; });
   r.offsets = { ...DEFAULT_OFFSETS, ...r.offsets };
+  r.work = { ...clone(DEFAULTS.work), ...(r.work || {}), ov: { ...((r.work && r.work.ov) || {}) } };
   return r;
 }
 
 /* ==================== MEALS (غذاها) ==================== */
 const MEALS = [
-  { id:'breakfast',  items:'۲ تخم‌مرغ + نان + خرما + گردو', alts:['املت سیب‌زمینی','حلیم گندم','نان و پنیر گیاهی'] },
-  { id:'snack_am',   items:'موز + گردو + کشمش',              alts:['خرما و گردو','میوه فصل','نان و عسل'] },
-  { id:'lunch',      items:'برنج + مرغ + سالاد',             alts:['عدس‌پلو','خوراک لوبیا','قیمه سویا','ماهی','کوکو سبزی','ماکارونی'] },
-  { id:'snack_pre',  items:'نان + تخم‌مرغ + خیار',           alts:['نان و مربا','میوه و گردو','سیب‌زمینی پخته'] },
-  { id:'snack_work', items:'خرما + گردو + میوه',             alts:['ساندویچ تخم‌مرغ','نان و عسل','کیک خانگی'] },
-  { id:'dinner',     items:'عدسی + تخم‌مرغ + سیب‌زمینی',     alts:['خوراک لوبیا','سوپ جو','کتلت','میرزا قاسمی','آش رشته','املت'] }
+  { id:'breakfast',  items:'۲ تخم‌مرغ + نان + خرما + گردو', alts:['املت سیب‌زمینی','حلیم گندم','نان و پنیر گیاهی','عدسی با نان','فول با نان و سبزی','ماست با خیار و نان','جو پرک با شیر و موز','املت سبزیجات','پنیر و گردو و نان سبوس‌دار'] },
+  { id:'snack_am',   items:'موز + گردو + کشمش',              alts:['خرما و گردو','میوه فصل','نان و عسل','سیب و بادام','ماست و عسل','توت‌فرنگی با گردو','کیک جو','کشمش و بادام'] },
+  { id:'lunch',      items:'برنج + مرغ + سالاد',             alts:['عدس‌پلو','خوراک لوبیا','قیمه سویا','ماهی','کوکو سبزی','ماکارونی','قرمه سبزی','کباب کوبیده کم‌روغن','خورشت کدو','هویج‌پلو با مرغ','شوید پلو با ماهی','جوجه کباب','ماکارونی با سس گوجه','خورشت بادمجان با گوشت','گوجه‌پلو با مرغ'] },
+  { id:'snack_pre',  items:'نان + تخم‌مرغ + خیار',           alts:['نان و مربا','میوه و گردو','سیب‌زمینی پخته','کدو حلوایی پخته','پنیر و گردو','ساندویچ مرغ','خیار و کاهو با تخم‌مرغ'] },
+  { id:'snack_work', items:'خرما + گردو + میوه',             alts:['ساندویچ تخم‌مرغ','نان و عسل','کیک خانگی','بیسکویت سبوس‌دار و موز','تخمه کدو و سیب','ماست یونانی و میوه','کشمش و بادام'] },
+  { id:'dinner',     items:'عدسی + تخم‌مرغ + سیب‌زمینی',     alts:['خوراک لوبیا','سوپ جو','کتلت','میرزا قاسمی','آش رشته','املت','کوکو سیب‌زمینی','سوپ عدس','ماکارونی سبزیجات','قیمه بادمجان','آش ماش','پیتزای خانگی کم‌روغن'] }
 ];
 const MEAL_IDS = MEALS.map(m => m.id);
 const mealDef = id => MEALS.find(m => m.id === id);
@@ -615,6 +619,38 @@ async function tapWater(i){
   await setWater(l.water >= target ? i*cup : target);
 }
 
+/* ==================== روز کاری ==================== */
+function jKeyOf(date){ const j = g2j(date.getFullYear(), date.getMonth()+1, date.getDate()); return jalaliKey(j.jy, j.jm, j.jd); }
+function gToJKey(g){ const [y,m,d] = g.split('-').map(Number); const j = g2j(y,m,d); return jalaliKey(j.jy, j.jm, j.jd); }
+function jToGStr(jk){ const [jy,jm,jd] = jk.split('-').map(Number); const g = j2g(jy,jm,jd); return `${g.gy}-${pad2(g.gm)}-${pad2(g.gd)}`; }
+function dayDiff(date, g){ const [y,m,d] = g.split('-').map(Number); return Math.round((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(y, m-1, d)) / 86400000); }
+// null = خونه‌ای؛ وگرنه {kind, start, end}
+function workInfo(date){
+  const w = state.settings.work || {};
+  const ov = (w.ov || {})[jKeyOf(date)];
+  const dow = date.getDay();
+  let base = null;
+  if (dow === 4) base = { kind:'thu', start:w.thuStart, end:w.thuEnd };
+  else if (dow === 5 && w.anchorG && ((dayDiff(date, w.anchorG) % 14) + 14) % 14 === 0) base = { kind:'fri', start:w.friStart, end:w.friEnd };
+  if (ov === 'home') return null;
+  if (ov === 'work') return base || { kind:'fri', start:w.friStart, end:w.friEnd };
+  return base;
+}
+// زمان وعده‌ها و کارها در روز کاری
+function workTimeFor(id, wi){
+  const S = toMin(wi.start), E = toMin(wi.end);
+  const map = wi.kind === 'thu'
+    ? { work_start:wi.start, work_end:wi.end, lunch:fromMin(S-120), snack_pre:fromMin(S-30), snack_work:fromMin(S+150), dinner:fromMin(E+30) }
+    : { work_start:wi.start, work_end:wi.end, snack_pre:fromMin(S-30), lunch:fromMin(S+240), snack_work:fromMin(S+360), dinner:fromMin(E+120) };
+  return map[id] || null;
+}
+async function setWorkOv(jk, v){
+  const w = state.settings.work || (state.settings.work = clone(DEFAULTS.work));
+  w.ov = w.ov || {};
+  if (v === 'auto') delete w.ov[jk]; else w.ov[jk] = v;
+  await saveSettings(); await rebuildSchedule();
+}
+
 /* ==================== SCHEDULE (وابسته به ساعت بیدار شدن) ==================== */
 const offOf = (id, src) => { const o = (src || state.settings).offsets; return (o && o[id] != null) ? o[id] : DEFAULT_OFFSETS[id]; };
 function entry(id, t, ti, ic, meal){
@@ -623,8 +659,14 @@ function entry(id, t, ti, ic, meal){
 function scheduleFor(date){
   const s = state.settings, wk = toMin(s.wakeTime);
   const dow = (date.getDay() + 1) % 7;
+  const wi = workInfo(date);
   const list = [entry('wake', s.wakeTime, 'بیدارشدن', '☀️')];
-  ITEMS.forEach(it => list.push(entry(it.id, fromMin(wk + offOf(it.id)), it.ti, it.ic, it.meal)));
+  ITEMS.forEach(it => {
+    if (wi && it.id === 'exercise') return;                       // روز کاری: ورزش نداریم
+    if (!wi && (it.id === 'work_start' || it.id === 'work_end')) return; // روز خونه: ساعت کار نداریم
+    const wt = wi ? workTimeFor(it.id, wi) : null;
+    list.push(entry(it.id, wt || fromMin(wk + offOf(it.id)), it.ti, it.ic, it.meal));
+  });
   CARE_ITEMS.filter(c => c.days.includes(dow)).forEach(c => list.push(entry(c.id, fromMin(wk + offOf(c.id)), c.ti, c.ic)));
   return list.sort((a,b) => a.rel - b.rel);
 }
@@ -669,7 +711,7 @@ async function replaceMeal(slot){
   const ch = await ensureTodayMeals();
   const m = mealDef(slot), opts = mealOpts(m);
   const todayTexts = new Set(Object.entries(ch).filter(([s]) => s !== slot)
-    .map(([s,i]) => mealOpts(mealDef(s))[i]));
+    .map(([s]) => mealText(s, ch)));
   const last = (await dGet('settings','mealLast')) || {}, used = last[slot] || {};
   let best = [], bv = Infinity;
   opts.forEach((txt, i) => {
@@ -683,7 +725,48 @@ async function replaceMeal(slot){
   await dPut('mealChoices', ch, todayKey());
   await dPut('settings', last, 'mealLast');
 }
-const mealText = (slot, ch) => mealOpts(mealDef(slot))[(ch && ch[slot]) || 0];
+const mealText = (slot, ch) => {
+  const v = ch && ch[slot];
+  if (typeof v === 'string') return v; // غذای دستی
+  return mealOpts(mealDef(slot))[v || 0];
+};
+
+/* ==================== انتخاب آزاد غذا ==================== */
+async function setMealChoice(slot, val){
+  const ch = await ensureTodayMeals();
+  ch[slot] = val;
+  await dPut('mealChoices', ch, todayKey());
+  if (typeof val === 'number') {
+    const last = (await dGet('settings','mealLast')) || {};
+    last[slot] = { ...(last[slot] || {}), [val]: dayNum(new Date()) };
+    await dPut('settings', last, 'mealLast');
+  }
+  refreshActive();
+}
+async function showMealPicker(slot){
+  const opts = mealOpts(mealDef(slot));
+  const ch = await ensureTodayMeals();
+  $('#picker-title').textContent = 'انتخاب ' + itemTitle(slot);
+  $('#picker-body').innerHTML = opts.map((t, i) => `<div class="picker-item ${ch[slot] === i ? 'selected' : ''}" data-opt="${i}" style="text-align:right">${esc(t)}${i === 0 ? ' <span class="soft" style="font-size:11px">(پیش‌فرض)</span>' : ''}</div>`).join('');
+  $('#picker-modal').classList.add('show');
+  $('#picker-body').onclick = async e => {
+    const it = e.target.closest('[data-opt]'); if (!it) return;
+    closePicker();
+    await setMealChoice(slot, +it.dataset.opt);
+  };
+}
+function askCustomMeal(slot){
+  $('#form-title').textContent = 'غذای دلخواه: ' + itemTitle(slot);
+  $('#form-body').innerHTML = `<label>اسم غذا</label><input type="text" id="cu-text" placeholder="مثلاً عدسی با نان"><button class="btn btn-block mt" id="cu-save">ثبت برای امروز</button>`;
+  $('#form-modal').classList.add('show');
+  $('#cu-save').onclick = async () => {
+    const v = $('#cu-text').value.trim();
+    if (!v) return toast('اسم غذا رو بنویس');
+    closeForm();
+    await setMealChoice(slot, v);
+    toast('✓ ثبت شد');
+  };
+}
 
 /* ==================== EXERCISE POSES ==================== */
 function buildStick(svg){
@@ -839,10 +922,14 @@ function showTimePicker(title, cur, cb){
 function beep(){
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination); o.frequency.value = 800;
-    g.gain.setValueAtTime(0.1, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-    o.start(); o.stop(ctx.currentTime + 0.5);
+    [0, 0.45, 0.9].forEach(t0 => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'square'; o.frequency.value = 880;
+      o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.5, ctx.currentTime + t0);
+      g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + t0 + 0.35);
+      o.start(ctx.currentTime + t0); o.stop(ctx.currentTime + t0 + 0.4);
+    });
   } catch(e){}
 }
 const Notifier = {
@@ -854,7 +941,7 @@ const Notifier = {
       if (toMin(s.t) !== nm || f.ids.includes(s.id)) return;
       f.ids.push(s.id); LSX.set('fired', f);
       beep();
-      if (state.settings.vibrate && navigator.vibrate) navigator.vibrate([200,100,200]);
+      if (state.settings.vibrate && navigator.vibrate) navigator.vibrate([500,200,500,200,500]);
       toast(`⏰ ${s.ti}`);
       notify(s.ti);
     });
@@ -866,7 +953,7 @@ let swReg = null;
 async function notify(body){
   if (!('Notification' in window) || Notification.permission !== 'granted') return false;
   try {
-    if (swReg && swReg.showNotification) await swReg.showNotification('دستیار بهار', { body, vibrate:[200,100,200], tag: 'pa-' + Date.now() });
+    if (swReg && swReg.showNotification) await swReg.showNotification('دستیار بهار', { body, vibrate:[500,200,500,200,500], tag: 'pa-' + Date.now(), requireInteraction:true });
     else new Notification('دستیار بهار', { body });
     return true;
   } catch(e) { return false; }
@@ -877,7 +964,7 @@ const TITLES = { home:'خانه', calendar:'تقویم', schedule:'برنامه'
 function switchView(name){
   if (!$('#view-' + name)) return;
   currentView = name;
-  if (name === 'settings') draft = null;
+  draft = null;
   $$('.view').forEach(v => v.classList.remove('active'));
   $('#view-' + name).classList.add('active');
   $$('#app-nav button').forEach(b => b.classList.toggle('active', b.dataset.view === name));
@@ -929,6 +1016,10 @@ async function renderHome(){
 async function renderSchedule(){
   const log = await getDayLog(todayKey()); const j = todayJ();
   $('#schedule-date').textContent = WD[(new Date().getDay()+1)%7] + ' — ' + jDateStr(j.jy, j.jm, j.jd);
+  const wi = workInfo(new Date());
+  const txt = wi ? `🏢 امروز سر کاری (${faDigits(wi.start)} تا ${faDigits(wi.end)})` : '🏠 امروز خونه‌ای';
+  $('#work-status').innerHTML = `<div class="insight ${wi ? 'info' : 'good'}">${txt}</div>
+    <div class="row" style="gap:8px"><button class="btn btn-sm btn-outline" data-wday="work" style="flex:1">🏢 سر کارم</button><button class="btn btn-sm btn-outline" data-wday="home" style="flex:1">🏠 خونه‌ام</button><button class="btn btn-sm btn-ghost" data-wday="auto" style="flex:1">↺ طبق الگو</button></div>`;
   $('#schedule-list').innerHTML = state.schedule.map(s => scheduleRow(s, log)).join('');
 }
 
@@ -994,7 +1085,7 @@ async function renderFood(){
       <div class="meal-header"><div class="meal-title">${itemIcon(m.id)} ${itemTitle(m.id)}</div><span class="pill">${faDigits(schedTime(m.id))}</span></div>
       <div style="font-size:13px;margin-bottom:10px"><b>امروز:</b> ${esc(mealText(m.id, ch))}</div>
       <div class="row">
-        <button class="btn btn-sm btn-outline" data-replace="${m.id}" style="flex:1" ${done ? 'disabled' : ''}>🔄 جایگزین</button>
+        <button class="btn btn-sm btn-outline" data-replace="${m.id}" style="flex:1" ${done ? 'disabled' : ''}>🔄 تصادفی</button><button class="btn btn-sm btn-outline" data-mealpick="${m.id}" style="flex:1" ${done ? 'disabled' : ''}>📋 انتخاب</button><button class="btn btn-sm btn-outline" data-mealcustom="${m.id}" style="flex:1" ${done ? 'disabled' : ''}>✏️ دستی</button>
         <button class="btn btn-sm ${done ? 'btn-ghost' : 'btn-success'}" data-meal-done="${m.id}" style="flex:1">${done ? '✓ خورده شد' : '✓ خوردم'}</button>
       </div></div>`;
   }).join('') + '<div class="soft center" style="font-size:12px;padding:6px">غذاهای هر روز با هم و نسبت به روزهای قبل تکراری نیستن.</div>';
@@ -1011,18 +1102,73 @@ async function renderFood(){
   $('#food-history').innerHTML = hist || '<div class="soft">هنوز تاریخچه‌ای نیست.</div>';
 }
 
-async function groceryItems(){
-  let items = await dGet('grocery', 'list');
-  if (!items || !items.length) { items = clone(DEFAULT_GROCERY); await dPut('grocery', items, 'list'); }
+/* ---------- خرید: پیشنهادهای ماهانه/هفتگی + مواد غذاهای امروز ---------- */
+const GROCERY_CATALOG = [
+  { k:'rice',    cat:'حبوبات و غلات', name:'برنج (۵ کیلو)', win:[1,7] },
+  { k:'lentil',  cat:'حبوبات و غلات', name:'عدس (۱ کیلو)', win:[1,7] },
+  { k:'beans',   cat:'حبوبات و غلات', name:'لوبیا قرمز (۱ کیلو)', win:[1,7] },
+  { k:'chick',   cat:'حبوبات و غلات', name:'نخود (۵۰۰ گرم)', win:[1,7] },
+  { k:'pasta',   cat:'حبوبات و غلات', name:'ماکارونی (۲ بسته)', win:[1,7] },
+  { k:'oats',    cat:'حبوبات و غلات', name:'جو پرک (۵۰۰ گرم)', win:[1,7] },
+  { k:'oil',     cat:'روغن و ادویه', name:'روغن مایع (۲ بطری)', win:[1,7] },
+  { k:'tomato',  cat:'روغن و ادویه', name:'رب گوجه (۲ قوطی)', win:[1,7] },
+  { k:'spice',   cat:'روغن و ادویه', name:'ادویه، زردچوبه و نمک', win:[1,7] },
+  { k:'tea',     cat:'روغن و ادویه', name:'چای و شکر', win:[1,7] },
+  { k:'nuts',    cat:'خشکبار', name:'گردو و بادام (۵۰۰ گرم)', win:[1,7] },
+  { k:'dates',   cat:'خشکبار', name:'خرما (۱ کیلو)', win:[1,7] },
+  { k:'raisin',  cat:'خشکبار', name:'کشمش (۲۵۰ گرم)', win:[1,7] },
+  { k:'honey',   cat:'خشکبار', name:'عسل یا مربا (۵۰۰ گرم)', win:[1,7] },
+  { k:'cheese',  cat:'لبنیات و پروتئین', name:'پنیر گیاهی (۲۰۰ گرم)', win:[8,14] },
+  { k:'butter',  cat:'لبنیات و پروتئین', name:'کره یا روغن کنجد', win:[8,14] },
+  { k:'meat',    cat:'لبنیات و پروتئین', name:'مرغ (۱ کیلو)', win:[8,14] },
+  { k:'fish',    cat:'لبنیات و پروتئین', name:'ماهی (۵۰۰ گرم)', win:[15,21] },
+  { k:'mince',   cat:'لبنیات و پروتئین', name:'گوشت چرخ‌کرده (نیم کیلو)', win:[15,21] },
+  { k:'clean',   cat:'بهداشتی و شوینده', name:'مایع ظرفشویی و صابون', win:[22,31] },
+  { k:'paper',   cat:'بهداشتی و شوینده', name:'دستمال کاغذی و کیسه زباله', win:[22,31] },
+  { k:'hygiene', cat:'بهداشتی و شوینده', name:'شامپو و مایع دست', win:[22,31] }
+];
+const WEEKLY_CATALOG = [
+  { k:'bread',  cat:'نان و تخم‌مرغ', name:'نان (برای ۷ روز)' },
+  { k:'eggs',   cat:'نان و تخم‌مرغ', name:'تخم‌مرغ (۳۰ عدد)' },
+  { k:'veg',    cat:'تره‌بار', name:'سبزی و سالاد (۱ کیلو)' },
+  { k:'herb',   cat:'تره‌بار', name:'سبزی خوردن (۳۰۰ گرم)' },
+  { k:'potato', cat:'تره‌بار', name:'سیب‌زمینی و بادمجان' },
+  { k:'fruit',  cat:'میوه', name:'میوه فصل (۱.۵ کیلو)' },
+  { k:'banana', cat:'میوه', name:'موز و سیب' },
+  { k:'yogurt', cat:'لبنیات و پروتئین', name:'ماست و شیر' }
+];
+// کلیدواژه‌ی داخل غذا → ماده‌ی لازم
+const MEAL_KEYWORDS = [['تخم‌مرغ','تخم‌مرغ'],['املت','تخم‌مرغ'],['کوکو','تخم‌مرغ'],['کیک','آرد و تخم‌مرغ'],['نان','نان'],['ساندویچ','نان'],['پیتزا','خمیر پیتزا'],['مرغ','مرغ'],['جوجه','مرغ'],['گوشت','گوشت'],['کباب','گوشت چرخ‌کرده'],['کتلت','گوشت چرخ‌کرده'],['قیمه','گوشت و لوبیا'],['قرمه','گوشت و سبزی قرمه'],['ماهی','ماهی'],['عدس','عدس'],['لوبیا','لوبیا'],['نخود','نخود'],['فول','فول'],['برنج','برنج'],['پلو','برنج'],['ماکارونی','ماکارونی'],['آش رشته','رشته آش'],['سیب‌زمینی','سیب‌زمینی'],['بادمجان','بادمجان'],['کدو','کدو'],['گوجه','گوجه'],['سبزی','سبزی خوردن'],['خورشت','سبزی خورشتی'],['کاهو','کاهو'],['خیار','خیار'],['سالاد','سبزیجات'],['سوپ عدس','عدس'],['سوپ جو','جو پرک'],['جو پرک','جو پرک'],['هویج','هویج'],['گردو','گردو'],['بادام','بادام'],['خرما','خرما'],['کشمش','کشمش'],['موز','موز'],['سیب ','سیب'],['توت','توت‌فرنگی'],['میوه','میوه فصل'],['ماست','ماست'],['پنیر','پنیر'],['شیر','شیر'],['عسل','عسل'],['مربا','مربا'],['حلیم','گندم'],['شوید','شوید']];
+
+async function syncGrocery(){
+  let items = (await dGet('grocery','list')) || [];
+  const deleted = new Set((await dGet('grocery','deleted')) || []);
+  const jt = todayJ(), jk = `${jt.jy}-${pad2(jt.jm)}`, week = Math.ceil(jt.jd / 7);
+  const want = [];
+  GROCERY_CATALOG.forEach(g => { if (jt.jd >= g.win[0] && jt.jd <= g.win[1]) want.push({ id:`b_${g.k}_${jk}`, name:g.name, cat:g.cat, src:'ماهانه' }); });
+  WEEKLY_CATALOG.forEach(g => want.push({ id:`w_${g.k}_${jk}_${week}`, name:g.name, cat:g.cat, src:'هفتگی' }));
+  const ch = await ensureTodayMeals(), mats = new Set();
+  MEAL_IDS.forEach(s => { const t = mealText(s, ch); MEAL_KEYWORDS.forEach(([kw, ing]) => { if (t.includes(kw)) mats.add(ing); }); });
+  [...mats].forEach(n => want.push({ id:`m_${n}_${todayKey()}`, name:n, cat:'برای غذاهای امروز', src:'غذا' }));
+  const have = new Set(items.map(i => i.id));
+  want.forEach(w => { if (!have.has(w.id) && !deleted.has(w.id)) items.push({ ...w, done:false }); });
+  // مواد غذای روزهای قبل که خط نخوردن، حذف میشن
+  items = items.filter(i => !(i.src === 'غذا' && !i.id.endsWith(todayKey()) && !i.done));
+  await dPut('grocery', items, 'list');
   return items;
 }
+async function groceryItems(){ return syncGrocery(); }
 async function renderGrocery(){
-  const items = await groceryItems();
-  $('#grocery-list').innerHTML = items.map(it => `
-    <div class="grocery-item" data-grocery="${esc(it.id)}">
-      <div class="check-box ${it.done ? 'done' : ''}">✓</div>
-      <div class="list-body"><div class="list-title" style="${it.done ? 'text-decoration:line-through;opacity:.6' : ''}">${esc(it.name)}</div></div>
-    </div>`).join('');
+  const items = await syncGrocery();
+  const cats = {};
+  items.forEach(i => { (cats[i.cat] = cats[i.cat] || []).push(i); });
+  $('#grocery-list').innerHTML = Object.keys(cats).map(c =>
+    `<div class="sec">${esc(c)}</div>` + cats[c].map(it => `
+      <div class="grocery-item" data-grocery="${esc(it.id)}">
+        <div class="check-box ${it.done ? 'done' : ''}">✓</div>
+        <div class="list-body"><div class="list-title" style="${it.done ? 'text-decoration:line-through;opacity:.5' : ''}">${esc(it.name)}</div><div class="soft" style="font-size:11px">${esc(it.src)}</div></div>
+        <button class="btn btn-sm btn-danger" data-gdel="${esc(it.id)}" style="padding:6px 10px">🗑</button>
+      </div>`).join('')).join('') || '<div class="soft center">لیست خالیه</div>';
 }
 
 async function renderCare(){
@@ -1292,6 +1438,13 @@ function renderSettings(){
     </div>
 
     <div class="card">
+      <div class="card-title"><span class="icon">🏢</span>روز کاری</div>
+      <div class="set-row"><span>یکی از جمعه‌های کاری</span><div class="fake-input" data-spick="anchor" style="width:150px;padding:8px 12px"><span>${draft.work.anchorG ? formatDateKey(gToJKey(draft.work.anchorG)) : 'انتخاب کن'}</span><span class="arrow">▼</span></div></div>
+      <div class="set-row"><span>جمعه‌ها (کاری)</span><div class="row" style="gap:6px"><div class="fake-input" data-spick="work:friStart" style="width:90px;padding:8px"><span>${faDigits(draft.work.friStart)}</span></div><span class="soft">تا</span><div class="fake-input" data-spick="work:friEnd" style="width:90px;padding:8px"><span>${faDigits(draft.work.friEnd)}</span></div></div></div>
+      <div class="set-row"><span>پنج‌شنبه‌ها (کاری)</span><div class="row" style="gap:6px"><div class="fake-input" data-spick="work:thuStart" style="width:90px;padding:8px"><span>${faDigits(draft.work.thuStart)}</span></div><span class="soft">تا</span><div class="fake-input" data-spick="work:thuEnd" style="width:90px;padding:8px"><span>${faDigits(draft.work.thuEnd)}</span></div></div></div>
+      <div class="soft" style="font-size:11px;margin-top:8px">جمعه‌ها یه هفته در میون کاری‌ان؛ یکی از جمعه‌های کاری رو به عنوان مبنا بده. پنج‌شنبه‌ها همیشه کاری‌ان. برای هر روز هم از صفحه‌ی برنامه می‌تونی «سر کارم / خونه‌ام» رو مشخص کنی. توی روز کاری، ورزش حذف و وعده‌ها و کار متناسب با ساعت کار چیده میشن.</div>
+    </div>
+    <div class="card">
       <div class="card-title"><span class="icon">💧</span>آب و وزن</div>
       <div class="set-row"><span>هدف آب روزانه</span>${numIn('waterGoal', draft.waterGoal, 'ml')}</div>
       <div class="set-row"><span>اندازه هر لیوان</span>${numIn('cupSize', draft.cupSize, 'ml')}</div>
@@ -1311,7 +1464,7 @@ function renderSettings(){
       <div class="set-row"><span>هشدار برنامه‌ها</span><input type="checkbox" data-kb="notify" ${draft.notify ? 'checked' : ''}></div>
       <div class="set-row"><span>لرزش</span><input type="checkbox" data-kb="vibrate" ${draft.vibrate ? 'checked' : ''}></div>
       <div class="set-row"><span>اعلان در پس‌زمینه</span><button class="btn btn-sm btn-outline" id="notif-perm" ${'Notification' in window ? '' : 'disabled'}>${notifTxt}</button></div>
-      <div class="set-row"><span>تست اعلان گوشی</span><button class="btn btn-sm btn-ghost" id="notif-test">ارسال تست</button></div>
+      <div class="set-row"><span>تست اعلان گوشی</span><div class="row" style="gap:6px"><button class="btn btn-sm btn-ghost" id="notif-sound">تست صدا</button><button class="btn btn-sm btn-ghost" id="notif-test">ارسال تست</button></div></div>
       <div class="soft" style="font-size:11px;margin-top:8px">اعلان‌ها وقتی برنامه باز یا در پس‌زمینه‌ی گوشی زنده است می‌رسن. اگه برنامه کامل بسته شده باشه، مرورگر نمی‌تونه در زمان دقیق اعلان بفرسته.</div>
     </div>
 
@@ -1460,12 +1613,34 @@ document.addEventListener('click', async e => {
   if ((x = hit('#app-nav button'))) return switchView(x.dataset.view);
   if ((x = hit('[data-quick]'))) return switchView(x.dataset.quick);
   if ((x = hit('[data-open]'))) return switchView(x.dataset.open);
+  if ((x = hit('[data-cw]'))) { await toggleCareWeek(x.dataset.cw); return renderCare(); }
+  if ((x = hit('[data-rate]'))) { const [kind, n] = x.dataset.rate.split('|'); await setCareRate(kind, +n); return renderCare(); }
+  if ((x = hit('[data-wday]'))) { await setWorkOv(todayKey(), x.dataset.wday); return refreshActive(); }
   if ((x = hit('[data-time]'))) return pickScheduleTime(x.dataset.time);
   if ((x = hit('[data-sch]'))) { await toggleDone(x.dataset.sch); return refreshActive(); }
   if ((x = hit('[data-meal-done]'))) { await setDone(x.dataset.mealDone, true); toast('✓ ثبت شد'); return refreshActive(); }
   if ((x = hit('[data-replace]'))) { await replaceMeal(x.dataset.replace); return renderFood(); }
+  if ((x = hit('[data-mealpick]'))) return showMealPicker(x.dataset.mealpick);
+  if ((x = hit('[data-mealcustom]'))) return askCustomMeal(x.dataset.mealcustom);
   if ((x = hit('[data-water]'))) { await tapWater(+x.dataset.water); return renderWater(); }
   if ((x = hit('[data-care]'))) { await toggleDone(x.dataset.care); return renderCare(); }
+  if ((x = hit('[data-gdel]'))) {
+    const items = await syncGrocery();
+    const deleted = (await dGet('grocery', 'deleted')) || [];
+    deleted.push(x.dataset.gdel);
+    await dPut('grocery', deleted, 'deleted');
+    await dPut('grocery', items.filter(i => i.id !== x.dataset.gdel), 'list');
+    return renderGrocery();
+  }
+  if (hit('#g-add')) {
+    const v = $('#g-new').value.trim();
+    if (!v) return;
+    const items = await syncGrocery();
+    items.push({ id: 'u_' + Date.now(), name: v, cat: 'دلخواه', src: 'دستی', done: false });
+    await dPut('grocery', items, 'list');
+    $('#g-new').value = '';
+    return renderGrocery();
+  }
   if ((x = hit('[data-grocery]'))) {
     const items = await groceryItems(); const it = items.find(v => v.id === x.dataset.grocery);
     if (it) { it.done = !it.done; await dPut('grocery', items, 'list'); }
@@ -1500,7 +1675,7 @@ document.addEventListener('click', async e => {
   if (hit('#edit-target-btn')) return switchView('settings');
   if (hit('#save-odo-btn')) { state.carOdo = parseInt($('#car-odo-input').value) || 0; await dPut('settings', state.carOdo, 'odo'); toast('✓ کارکرد ثبت شد'); return renderCar(); }
   if (hit('#add-car-item-btn')) return openCarItemModal(null);
-  if (hit('#reset-grocery')) { await dPut('grocery', clone(DEFAULT_GROCERY), 'list'); toast('✓ لیست جدید آماده شد'); return renderGrocery(); }
+  if (hit('#reset-grocery')) { await dPut('grocery', [], 'list'); await dPut('grocery', [], 'deleted'); toast('✓ لیست جدید ساخته شد'); return renderGrocery(); }
   if (hit('#water-reset')) { await setWater(0); return renderWater(); }
 });
 
@@ -1517,6 +1692,8 @@ settingsView.addEventListener('click', async e => {
   let x;
   if ((x = hit('[data-spick]'))) {
     const attr = x.dataset.spick;
+    if (attr === 'anchor') return showJalaliDatePicker('یکی از جمعه‌های کاری', draft.work.anchorG ? gToJKey(draft.work.anchorG) : todayKey(), k => { draft.work.anchorG = jToGStr(k); commitSettings(); });
+    if (attr.startsWith('work:')) { const key = attr.slice(5); return showTimePicker('ساعت کار', draft.work[key], t => { draft.work[key] = t; commitSettings(); }); }
     if (attr === 'wake') return showTimePicker('ساعت بیدار شدن', draft.wakeTime, t => { draft.wakeTime = t; commitSettings(); });
     const id = attr.slice(4), wk = toMin(draft.wakeTime);
     const cur = fromMin(wk + (draft.offsets[id] ?? DEFAULT_OFFSETS[id]));
@@ -1535,6 +1712,7 @@ settingsView.addEventListener('click', async e => {
     await saveSettings(); await rebuildSchedule();
     toast('↺ به پیش‌فرض برگشت'); return renderSettings();
   }
+  if (hit('#notif-sound')) { beep(); if (state.settings.vibrate && navigator.vibrate) navigator.vibrate([500,200,500]); return; }
   if (hit('#notif-test')) {
     const ok = await notify('✓ اعلان‌ها روی گوشی فعاله');
     return toast(ok ? 'اعلان فرستاده شد' : 'اعلان فعال نیست؛ دکمه‌ی اعلان پس‌زمینه را بزن');
@@ -1550,6 +1728,97 @@ settingsView.addEventListener('click', async e => {
 
 $('#cal-prev').onclick = () => { calM--; if (calM < 1) { calM = 12; calY--; } renderCalendar(); };
 $('#cal-next').onclick = () => { calM++; if (calM > 12) { calM = 1; calY++; } renderCalendar(); };
+
+/* ==================== پوست و مو (نسخه‌ی کامل؛ جایگزین نسخه‌ی قبلی) ==================== */
+const SKIN_AM_STEPS = 'شست‌وشو با ژل ملایم و آب ولرم | سرم ویتامین C (۲ تا ۳ قطره روی پوست خشک) | مرطوب‌کننده‌ی سبک با سرامید | ضدآفتاب SPF 30+ (مهم‌ترین مرحله)';
+const SKIN_PM_STEPS = 'پاک‌کردن ضدآفتاب و آرایش | شست‌وشو با ژل ملایم | سرم نیاسینامید ۵ تا ۱۰٪ (شب‌های غیر فعال) | کرم شب با سرامید یا پپتید';
+const CARE_NIGHT_ACTIVE = {
+  0: 'پوست‌کنی با اسید AHA ۵ تا ۱۰٪ بعد از شست‌وشو (به‌جای سرم نیاسینامید)',
+  2: 'ماسک آبرسان (هیالورونیک یا آلوئه‌ورا) ۱۰ دقیقه',
+  3: 'رتینول کم‌غلظت (هفته‌ی اول فقط یک بار، بعد دو بار در هفته)',
+  4: 'ماسک خاک رس یا آرام‌بخش برای منافذ',
+  5: 'اسید سالیسیلیک ۲٪ (BHA) برای منافذ',
+  6: 'ماساژ صورت ۵ دقیقه با روغن جوجوبا (بدون ماسک)'
+};
+const HAIR_WASH_STEPS = 'شامپوی ملایم فقط روی پوست سر | نرم‌کننده روی ساقه و نوک | آب ولرم | حوله‌ی میکروفیبر، بدون مالش';
+const HAIR_NOWASH_STEPS = 'ماساژ پوست سر ۵ دقیقه با چند قطره روغن جوجوبا یا کرچک | شانه‌کردن با شانه‌ی چوبی یا پهن | بستن شل با کش نرم';
+
+function careWeekId(){ const now = new Date(); return dayNum(now) - ((now.getDay() + 1) % 7); }
+async function toggleCareWeek(k){
+  const id = careWeekId();
+  const all = (await dGet('settings','careWeek')) || {};
+  all[id] = all[id] || {};
+  all[id][k] = !all[id][k];
+  await dPut('settings', all, 'careWeek');
+}
+async function setCareRate(kind, n){
+  const id = careWeekId();
+  const all = (await dGet('settings','careRate')) || {};
+  all[id] = all[id] || {};
+  all[id][kind] = n;
+  await dPut('settings', all, 'careRate');
+}
+
+async function renderCare(){
+  const now = new Date(), dow = (now.getDay() + 1) % 7, j = todayJ();
+  const log = await getDayLog(todayKey());
+  const wkId = careWeekId();
+  const cw = ((await dGet('settings','careWeek')) || {})[wkId] || {};
+  const rates = (await dGet('settings','careRate')) || {};
+  const rw = rates[wkId] || {};
+  const isWash = [0,2,4,5].includes(dow);
+  const tOf = id => (state.schedule.find(s => s.id === id) || {}).t;
+
+  const row = (id, title, steps, t) => {
+    const d = !!log.done[id];
+    return `<div class="list-item" style="align-items:flex-start">
+      <div class="list-body"><div class="list-title" style="${d ? 'text-decoration:line-through;opacity:.5' : ''}">${t ? faDigits(t) + ' — ' : ''}${esc(title)}</div>
+      <div class="soft" style="font-size:11px;color:var(--primary-dark);margin-top:4px;line-height:1.7">${esc(steps)}</div></div>
+      <div class="check-box ${d ? 'done' : ''}" data-care="${id}" style="margin-top:4px">✓</div></div>`;
+  };
+  const cwRow = (k, label) => {
+    const d = !!cw[k];
+    return `<div class="list-item"><div class="list-body"><div class="list-title" style="${d ? 'text-decoration:line-through;opacity:.5' : ''}">${esc(label)}</div></div><div class="check-box ${d ? 'done' : ''}" data-cw="${k}">✓</div></div>`;
+  };
+  const rateRow = (kind, label) => `<div class="set-row" style="flex-wrap:wrap"><span>${label}</span><div class="row" style="gap:4px">${[1,2,3,4,5].map(n => `<button class="btn btn-sm ${rw[kind] === n ? 'btn-success' : 'btn-ghost'}" data-rate="${kind}|${n}" style="padding:6px 9px">${faDigits(n)}</button>`).join('')}</div></div>`;
+
+  const past = Object.keys(rates).map(Number).sort((a,b) => b - a).slice(0, 4).map(k => {
+    const r = rates[k], d = new Date(k * 86400000 + 12 * 3600000), jk = jKeyOf(d).split('-').map(Number);
+    return `${faDigits(jk[2])} ${JM[jk[1]-1]}: پوست ${faDigits(r.skin || '—')} | مو ${faDigits(r.hair || '—')}`;
+  }).join('<br>');
+
+  $('#care-date').textContent = WD[dow] + ' ' + jDateStr(j.jy, j.jm, j.jd);
+  $('#care-today').innerHTML = `
+    <div class="sec">☀️ پوست صبح</div>
+    ${row('skin_am', 'روتین صبح', SKIN_AM_STEPS, tOf('skin_am'))}
+    <div class="sec">🌙 پوست شب</div>
+    ${row('skin_pm', 'روتین شب', SKIN_PM_STEPS, tOf('skin_pm'))}
+    ${CARE_NIGHT_ACTIVE[dow] ? `<div class="insight info" style="margin-top:8px"><b>امشب:</b> ${esc(CARE_NIGHT_ACTIVE[dow])}</div>` : ''}
+    <div class="sec">💇 مو امروز</div>
+    ${isWash ? row('shampoo', 'شست‌وشوی مو', HAIR_WASH_STEPS, tOf('shampoo')) : row('hair', 'مراقبت روزهای بدون شامپو', HAIR_NOWASH_STEPS, tOf('hair'))}
+    ${dow === 5 ? row('oil_therapy', 'روغن‌تراپی قبل از حمام', '۳۰ تا ۶۰ دقیقه قبل از حمام، مقدار کم روغن روی ساقه و نوک', tOf('oil_therapy')) + row('hair_mask', 'ماسک مو', '۱۰ تا ۱۵ دقیقه، بعد بشوی', tOf('hair_mask')) : ''}
+
+    <div class="sec">🗓️ چک‌لیست این هفته</div>
+    ${Object.keys(CARE_NIGHT_ACTIVE).map(d => cwRow('d' + d, WD[d] + ': ' + CARE_NIGHT_ACTIVE[d])).join('')}
+    ${cwRow('hm', 'جمعه: ماسک مو (هفتگی)')}
+
+    <div class="sec">📊 ارزیابی هفته</div>
+    ${rateRow('skin', 'وضعیت پوست (۱ بد تا ۵ عالی)')}
+    ${rateRow('hair', 'وضعیت مو (۱ بد تا ۵ عالی)')}
+    ${past ? `<div class="soft" style="font-size:12px;margin-top:8px;line-height:2">${past}</div>` : ''}
+
+    <div class="sec">⚠️ نکات مهم</div>
+    <div class="soft" style="font-size:12px;line-height:2">
+      • ضدآفتاب هر روز، حتی ابری و داخل خونه کنار پنجره. مهم‌ترین عامل صاف و یکدست شدن پوسته.<br>
+      • رتینول و اسیدها رو یکی‌یکی شروع کن و هیچ‌وقت هم‌زمان نزن. اگه قرمزی یا سوزش شدید بود، یک هفته قطع کن.<br>
+      • در بارداری و شیردهی رتینول و اسید استفاده نشه.<br>
+      • برای مو: پروتئین هر روز (تخم‌مرغ، عدس، ماست، مرغ)، آهن (عدس، سبزی برگ‌دار) همراه ویتامین C، روی (گردو، دانه کدو)، و آب کافی.<br>
+      • سشوار با دمای متوسط، بالش ساتن، و کش نرم به‌جای کش فلزی.<br>
+      • خواب ۷ تا ۸ ساعت و آب کافی روی پوست و مو اثر مستقیم داره.<br>
+      • اگه ریزش ناگهانی یا زیاد داری، جوش دردناک یا لکه‌ی جدید که خوب نمیشه، با پزشک یا متخصص پوست مشورت کن. بعضی وقت‌ها آزمایش فریتین یا تیروئید لازمه. مکمل آهن یا بیوتین رو بدون مشورت شروع نکن.<br>
+      • نتیجه معمولاً ۸ تا ۱۲ هفته طول می‌کشه. هر هفته تیک بزن و امتیاز بده تا پیشرفت رو ببینی.
+    </div>`;
+}
 
 /* ==================== BOOT ==================== */
 let _lastTick = '';
